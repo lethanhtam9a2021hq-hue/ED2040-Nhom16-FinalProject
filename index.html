@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff5f9">
+    <meta name="description" content="Cộng đồng tìm và trả lại đồ thất lạc trong trường học.">
+    <title>Lostedu - Tìm đồ thất lạc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc">
+        <span class="brand-mark" aria-hidden="true">⌕</span>
+        <span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CỘNG ĐỒNG TRƯỜNG HỌC</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a class="nav-link active" href="#home" data-page="home"><span class="nav-link-label">Bảng tin</span></a>
+        <a class="nav-link" href="#guide" data-guide><span class="nav-link-label">Hướng dẫn</span></a>
+        <a class="nav-link my-posts-nav" href="#my-posts" data-page="my-posts" hidden><span class="nav-link-label">Tin của tôi</span></a>
+        <a class="nav-link admin-nav" href="#admin" data-page="admin" hidden><span class="nav-link-label">Duyệt tin</span><span class="nav-badge" id="pending-count" hidden>0</span></a>
+      </nav>
+      <div class="top-actions">
+        <button class="button button-outline" id="auth-button" type="button">Đăng nhập</button>
+        <button class="button button-primary" id="create-button" type="button"><span>＋</span> Đăng tin</button>
+        <button class="account-chip" id="account-button" type="button" hidden aria-label="Tài khoản"></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot"></span> KẾT NỐI CỘNG ĐỒNG TRƯỜNG MÌNH</div>
+          <h1>Một món đồ nhỏ,<br>một <em>niềm vui</em> lớn.</h1>
+          <p>Đăng tin tìm đồ thất lạc hoặc giúp món đồ bạn nhặt được trở về đúng chủ nhân.</p>
+          <div class="hero-buttons">
+            <button class="button button-primary button-large" id="hero-create" type="button">＋ Đăng tin ngay</button>
+            <a class="button button-quiet button-large" href="#feed">Khám phá bảng tin <span>↓</span></a>
+          </div>
+          <div class="hero-trust"><span class="avatar-stack"><i>🎒</i><i>📚</i><i>🧸</i></span><span><b id="hero-total">0</b> món đồ đang được cộng đồng tìm kiếm</span></div>
+        </div>
+        <div class="hero-art" aria-label="Tin mới nhất">
+          <div class="art-sun"></div>
+          <div class="latest-widget">
+            <button class="latest-post-card" id="latest-post-card" type="button" aria-label="Mở tin chưa đọc" hidden>
+            <span class="latest-post-image" id="latest-post-image"></span>
+              <span class="latest-post-unread" id="latest-post-unread" aria-live="polite"></span>
+              <span class="latest-post-new" id="latest-post-new"></span>
+              <span class="latest-post-caption">
+                <span class="latest-post-avatar" id="latest-post-avatar"></span>
+                <strong class="latest-post-title" id="latest-post-title"></strong>
+              </span>
+            </button>
+            <div class="latest-post-empty" id="latest-post-empty" hidden>
+              <span>💌</span><strong>Chưa có tin được duyệt</strong><small>Tin mới sẽ xuất hiện sau khi admin duyệt.</small>
+            </div>
+            <span class="latest-post-label">Tin mới nhất</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="quick-stats" aria-label="Thống kê cộng đồng">
+        <div><span class="stat-icon stat-green">⌕</span><p><strong id="stat-open">0</strong><small>tin đang tìm chủ</small></p></div>
+        <div><span class="stat-icon stat-peach">♥</span><p><strong id="stat-returned">0</strong><small>món đồ đã trở về</small></p></div>
+        <div><span class="stat-icon stat-blue">♧</span><p><strong id="stat-members">0</strong><small>bạn cùng tham gia</small></p></div>
+        <div class="stat-note"><span>✦</span> Một cộng đồng nhỏ, những hành động tử tế mỗi ngày.</div>
+      </section>
+
+      <section class="feed-section" id="feed">
+        <div class="section-heading">
+          <div><div class="eyebrow">CÙNG NHAU TÌM LẠI</div><h2>Bảng tin thất lạc <span class="heading-spark">✳</span></h2><p>Tin sẽ hiển thị sau khi admin duyệt.</p></div>
+          <button class="button button-primary desktop-create" id="feed-create" type="button">＋ Đăng tin của bạn</button>
+        </div>
+        <div class="filter-panel">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Tìm ví dụ: bình nước, thẻ sinh viên..." autocomplete="off" aria-label="Tìm kiếm tin"></label>
+          <label class="filter-label"><span>Loại tin</span><select id="type-filter"><option value="all">Tất cả tin</option><option value="lost">Đang tìm đồ mất</option><option value="found">Đã nhặt được</option></select></label>
+          <label class="filter-label"><span>Địa điểm</span><select id="place-filter"><option value="all">Toàn trường</option></select></label>
+          <label class="filter-label"><span>Danh mục</span><select id="category-filter"><option value="all">Mọi danh mục</option><option value="Đồ dùng học tập">Đồ dùng học tập</option><option value="Đồ cá nhân">Đồ cá nhân</option><option value="Thiết bị">Thiết bị</option><option value="Khác">Khác</option></select></label>
+        </div>
+        <div class="results-line"><span id="results-count">Đang hiển thị tin mới nhất</span><button class="clear-filters" id="clear-filters" type="button">Xóa bộ lọc</button></div>
+        <div class="listing-grid" id="listing-grid" aria-live="polite"></div>
+        <div class="empty-feed" id="empty-feed" hidden><div>🍃</div><h3>Chưa tìm thấy tin phù hợp</h3><p>Thử đổi từ khóa hoặc bộ lọc nhé.</p><button class="button button-outline" id="empty-clear" type="button">Xóa bộ lọc</button></div>
+      </section>
+
+      <section class="kindness-banner" id="guide">
+        <div class="kindness-icon">💌</div><div><span class="eyebrow">MỘT CHÚT LƯU Ý</span><h2>Thấy đồ thất lạc? Hãy giúp bạn ấy nhé.</h2><p>Đừng đăng thông tin nhạy cảm trên tin công khai. Hẹn gặp ở nơi đông người trong trường và xác nhận món đồ trước khi trao trả.</p></div>
+        <button class="button button-light" id="guide-create" type="button">Chia sẻ tin tốt <span>→</span></button>
+      </section>
+      <section class="detail-page" id="detail-page" hidden></section>
+      <section class="my-posts-view" id="my-posts-view" hidden></section>
+    </main>
+
+    <footer><a class="brand footer-brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc"><span class="brand-mark">⌕</span><span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CÙNG NHAU TỬ TẾ HƠN</small></span></a><span>Được làm bằng sự tử tế <b class="footer-heart">♥</b> · Cộng đồng trường học</span><span class="local-note">Bản demo lưu dữ liệu trên trình duyệt này</span></footer>
+
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <button class="modal-close" id="modal-close" type="button" aria-label="Đóng">×</button>
+        <div id="modal-content"></div>
+      </section>
+    </div>
+    <div class="story-viewer" id="story-viewer" role="dialog" aria-modal="true" aria-label="Tin chưa đọc" tabindex="-1" hidden>
+      <div class="story-viewer-top">
+        <div class="story-progress" id="story-progress" aria-label="Tiến trình tin"></div>
+        <div class="story-viewer-actions">
+          <button class="story-skip" id="story-skip" type="button" data-story-skip>Đánh dấu đã đọc hết</button>
+          <button class="story-close" type="button" data-story-close aria-label="Đóng">×</button>
+        </div>
+      </div>
+      <button class="story-nav story-previous" id="story-previous" type="button" data-story-previous aria-label="Tin trước">‹</button>
+      <div class="story-stage" id="story-stage"></div>
+      <button class="story-nav story-next" id="story-next" type="button" data-story-next aria-label="Tin tiếp theo">›</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
