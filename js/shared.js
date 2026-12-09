@@ -178,7 +178,7 @@
     const client = app.requireSupabase();
     const { data, error } = await client.from("listings").select("*").order("created_at", { ascending: false });
     if (error) throw new Error(`Không thể tải bảng tin: ${error.message}`);
-    app.state.listings = data.map(app.listingFromRow);
+    app.state.listings = await app.features.images.signListingImages(data.map(app.listingFromRow));
     return app.state.listings;
   };
 
@@ -197,7 +197,7 @@
       contact: item.contact,
       owner_name: item.owner,
       emoji: item.emoji,
-      images: item.images,
+      images: app.features.images.toStoredImageUrls(item.images),
       status: item.status,
       item_state: item.state || "active",
       owner_id: app.currentUser.id
@@ -207,7 +207,7 @@
       : client.from("listings").insert({ ...row, id: item.id });
     const { data, error } = await request.select("*").single();
     if (error) throw new Error(`Không thể lưu tin lên Supabase: ${error.message}`);
-    const saved = app.listingFromRow(data);
+    const [saved] = await app.features.images.signListingImages([app.listingFromRow(data)]);
     const index = app.state.listings.findIndex((listing) => listing.id === saved.id);
     if (index < 0) app.state.listings.unshift(saved);
     else app.state.listings[index] = saved;
@@ -223,7 +223,7 @@
       .select("*")
       .single();
     if (error) throw new Error(`Không thể cập nhật trạng thái tin: ${error.message}`);
-    const updated = app.listingFromRow(data);
+    const [updated] = await app.features.images.signListingImages([app.listingFromRow(data)]);
     const index = app.state.listings.findIndex((item) => item.id === id);
     if (index >= 0) app.state.listings[index] = updated;
     return updated;
@@ -235,7 +235,7 @@
     const updates = itemState ? { status, item_state: itemState } : { status };
     const { data, error } = await client.from("listings").update(updates).eq("id", id).select("*").single();
     if (error) throw new Error(`Không thể duyệt tin: ${error.message}`);
-    const updated = app.listingFromRow(data);
+    const [updated] = await app.features.images.signListingImages([app.listingFromRow(data)]);
     const index = app.state.listings.findIndex((item) => item.id === id);
     if (index >= 0) app.state.listings[index] = updated;
     return updated;

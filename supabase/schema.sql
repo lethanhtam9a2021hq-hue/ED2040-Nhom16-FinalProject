@@ -226,9 +226,15 @@ create policy profiles_read_own on public.profiles
 for select to authenticated using (id = (select auth.uid()));
 
 drop policy if exists listings_read_public_or_related on public.listings;
-create policy listings_read_public_or_related on public.listings
+drop policy if exists listings_read_public_or_owner on public.listings;
+drop policy if exists listings_read_admin_all on public.listings;
+create policy listings_read_public_or_owner on public.listings
 for select to anon, authenticated
-using (status in ('approved', 'resolved') or owner_id = (select auth.uid()) or public.is_admin());
+using (status in ('approved', 'resolved') or owner_id = (select auth.uid()));
+
+create policy listings_read_admin_all on public.listings
+for select to authenticated
+using (public.is_admin());
 
 drop policy if exists listings_insert_as_pending_owner on public.listings;
 create policy listings_insert_as_pending_owner on public.listings
@@ -282,16 +288,30 @@ grant select on storage.objects to anon, authenticated;
 grant insert, update, delete on storage.objects to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('listing-images', 'listing-images', true, 8388608, array['image/jpeg'])
+values ('listing-images', 'listing-images', false, 8388608, array['image/jpeg'])
 on conflict (id) do update
 set public = excluded.public,
     file_size_limit = excluded.file_size_limit,
     allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists listing_images_public_read on storage.objects;
-create policy listing_images_public_read on storage.objects
+drop policy if exists listing_images_read_visible_listings on storage.objects;
+create policy listing_images_read_visible_listings on storage.objects
 for select to anon, authenticated
-using (bucket_id = 'listing-images');
+using (
+  bucket_id = 'listing-images'
+  and (
+    public.is_admin()
+    or (storage.foldername(name))[1] = (select auth.uid())::text
+    or exists (
+      select 1
+      from public.listings as listing
+      where listing.id::text = (storage.foldername(name))[2]
+        and listing.owner_id::text = (storage.foldername(name))[1]
+        and listing.status in ('approved', 'resolved')
+    )
+  )
+);
 
 drop policy if exists listing_images_owner_upload on storage.objects;
 create policy listing_images_owner_upload on storage.objects

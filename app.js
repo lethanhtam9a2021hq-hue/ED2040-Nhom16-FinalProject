@@ -203,8 +203,16 @@
         });
       } else app.showToast(`Thông tin liên hệ: ${value}`);
     }
+    if (target.hasAttribute("data-admin-detail")) {
+      admin.showPendingDetail(target.dataset.adminDetail);
+      return;
+    }
+    if (target.hasAttribute("data-admin-back")) {
+      admin.showAdmin();
+      return;
+    }
     if (target.hasAttribute("data-approve")) admin.handleApprove(target.dataset.approve, true);
-    if (target.hasAttribute("data-reject") && confirm("Từ chối và xóa tin đăng này?")) {
+    if (target.hasAttribute("data-reject") && confirm("Từ chối tin đăng này? Tin vẫn sẽ được lưu trong hệ thống.")) {
       admin.handleApprove(target.dataset.reject, false);
     }
 

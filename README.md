@@ -34,6 +34,7 @@ Website Lost & Found tĩnh cho trường học. Giao diện được host trên 
 - Đăng ký/đăng nhập bằng Supabase Auth; hồ sơ và quyền admin lưu trong `profiles`.
 - Đăng tin mất/nhặt được có tối đa 3 ảnh. Ảnh được nén trên trình duyệt rồi tải lên Supabase Storage.
 - Tìm kiếm và lọc theo loại tin, địa điểm, danh mục; xem chi tiết và liên hệ.
+- Admin có thể mở từng tin chờ duyệt để xem đầy đủ ảnh, mô tả, người đăng và liên hệ trước khi duyệt hoặc từ chối.
 - Chủ tin có thể chuyển tin đã duyệt giữa `approved` và `resolved`; admin duyệt, từ chối, ẩn hoặc xóa tin.
 - Tin mới, trạng thái duyệt, thông báo và trạng thái đã đọc đồng bộ qua Supabase; Realtime cập nhật bảng tin giữa các phiên đang mở.
 - RLS chỉ cho chủ sở hữu sửa tin của mình; trigger chỉ cho phép chủ tin đổi trạng thái `approved` ↔ `resolved`, còn duyệt, từ chối, ẩn và xóa chỉ dành cho admin.
@@ -58,6 +59,6 @@ Trạng thái đã đọc chỉ đồng bộ giữa thiết bị với người 
 
 ## Bảo mật và triển khai
 
-RLS trong `supabase/schema.sql` là bắt buộc. Không tắt RLS và không chia sẻ `service_role` key. Ảnh nằm trong bucket public để người xem tin đã duyệt có thể tải ảnh; chỉ người dùng đăng nhập mới được tải ảnh lên và chỉ chủ sở hữu mới được xóa ảnh trong thư mục của họ. Chỉ đăng thông tin liên hệ được phép công khai.
+RLS trong `supabase/schema.sql` là bắt buộc. Không tắt RLS và không chia sẻ `service_role` key. Ảnh nằm trong bucket private; URL ký tạm thời chỉ được tạo cho admin, chủ sở hữu hoặc người xem tin đã duyệt. Chỉ người dùng đăng nhập mới được tải ảnh lên và chỉ chủ sở hữu mới được xóa ảnh trong thư mục của họ. Chỉ đăng thông tin liên hệ được phép công khai.
 
 Supabase Auth tự quản lý token phiên trong trình duyệt để giữ trạng thái đăng nhập; mật khẩu, hồ sơ và dữ liệu Lostedu không được lưu bằng mã ứng dụng trong `localStorage`.

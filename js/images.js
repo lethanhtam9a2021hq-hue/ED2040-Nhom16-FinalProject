@@ -55,15 +55,56 @@
   }
 
   function storagePathFromUrl(url) {
-    const marker = "/storage/v1/object/public/listing-images/";
+    const marker = "/storage/v1/object/";
     const index = url.indexOf(marker);
     if (index < 0) return null;
     try {
-      return decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+      const objectPath = url.slice(index + marker.length).split("?")[0];
+      const match = objectPath.match(/^(?:public|sign)\/listing-images\/(.+)$/);
+      return match ? decodeURIComponent(match[1]) : null;
     } catch (error) {
       console.error("Đường dẫn ảnh Supabase không hợp lệ:", error);
       return null;
     }
+  }
+
+  function toStoredImageUrls(urls) {
+    const storage = app.requireSupabase().storage.from("listing-images");
+    return urls.map((url) => {
+      const path = storagePathFromUrl(url);
+      return path ? storage.getPublicUrl(path).data.publicUrl : url;
+    });
+  }
+
+  async function signListingImages(items) {
+    const records = [];
+    items.forEach((item, itemIndex) => {
+      (Array.isArray(item.images) ? item.images : []).forEach((url, imageIndex) => {
+        const path = typeof url === "string" ? storagePathFromUrl(url) : null;
+        if (path) records.push({ itemIndex, imageIndex, path });
+      });
+    });
+    if (!records.length) return items;
+
+    const { data, error } = await app.requireSupabase().storage.from("listing-images")
+      .createSignedUrls(records.map((record) => record.path), 3600);
+    if (error) throw new Error(`Không thể tải ảnh tin đăng từ Supabase: ${error.message}`);
+
+    const signedUrls = new Map();
+    records.forEach((record, index) => {
+      const signedUrl = data?.[index]?.signedUrl;
+      if (!signedUrl) {
+        throw new Error(`Không thể tạo liên kết xem ảnh: ${data?.[index]?.error || "không có URL ảnh"}`);
+      }
+      signedUrls.set(`${record.itemIndex}:${record.imageIndex}`, signedUrl);
+    });
+
+    return items.map((item, itemIndex) => {
+      const images = (Array.isArray(item.images) ? item.images : []).map((url, imageIndex) =>
+        signedUrls.get(`${itemIndex}:${imageIndex}`) || url
+      );
+      return { ...item, images, image: images[0] || "" };
+    });
   }
 
   async function removeStoredImages(urls, userId) {
@@ -177,6 +218,8 @@
     reset,
     selectedImages,
     uploadSelectedImages,
+    signListingImages,
+    toStoredImageUrls,
     removeStoredImages,
     removeSelectedImage,
     renderImagePreviews,
