@@ -20,6 +20,20 @@ Mở `index.html` bằng trình duyệt hiện đại. Có thể chạy trực t
 - Admin vẫn có đầy đủ chức năng như tài khoản thường: đăng tin, xem và chỉnh sửa tin của mình, tìm kiếm/lọc; ngoài ra có thêm mục duyệt tin.
 - Bố cục tương thích với điện thoại, máy tính bảng và máy tính.
 
+## Cấu trúc mã nguồn
+
+JavaScript được chia theo chức năng trong thư mục `js/`:
+
+- `js/shared.js`: dữ liệu, cấu hình, tiện ích và lưu trữ dùng chung.
+- `js/auth.js`: đăng ký, đăng nhập và đăng xuất.
+- `js/images.js`: chọn/chụp ảnh, nén ảnh và xem trước ảnh.
+- `js/posts.js`: đăng/sửa tin, tìm kiếm/lọc, trang chi tiết và tin của tôi.
+- `js/stories.js`: widget tin mới nhất và trạng thái đã đọc.
+- `js/admin.js`: duyệt hoặc từ chối tin.
+- `app.js`: khởi tạo các chức năng và kết nối sự kiện giao diện.
+
+`index.html` nạp các tệp theo thứ tự phụ thuộc; hãy giữ nguyên các thẻ script này khi chỉnh sửa cấu trúc.
+
 Tạo tài khoản trên màn hình đăng nhập để gửi tin. Tin mới và thay đổi khi chỉnh sửa sẽ ở trạng thái chờ cho đến khi admin duyệt.
 Tài khoản admin demo cũng có thể gửi và quản lý tin như người dùng khác; tin admin đăng vẫn cần được duyệt trước khi công khai.
 

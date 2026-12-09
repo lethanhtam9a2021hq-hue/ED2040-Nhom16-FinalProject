@@ -9,38 +9,75 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=layout-2026-12-09">
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc">
-        <span class="brand-mark" aria-hidden="true">⌕</span>
-        <span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CỘNG ĐỒNG TRƯỜNG HỌC</small></span>
-      </a>
-      <nav class="main-nav" aria-label="Điều hướng chính">
-        <a class="nav-link active" href="#home" data-page="home"><span class="nav-link-label">Bảng tin</span></a>
-        <a class="nav-link" href="#guide" data-guide><span class="nav-link-label">Hướng dẫn</span></a>
-        <a class="nav-link my-posts-nav" href="#my-posts" data-page="my-posts" hidden><span class="nav-link-label">Tin của tôi</span></a>
-        <a class="nav-link admin-nav" href="#admin" data-page="admin" hidden><span class="nav-link-label">Duyệt tin</span><span class="nav-badge" id="pending-count" hidden>0</span></a>
-      </nav>
-      <div class="top-actions">
-        <button class="button button-outline" id="auth-button" type="button">Đăng nhập</button>
-        <button class="button button-primary" id="create-button" type="button"><span>＋</span> Đăng tin</button>
-        <button class="account-chip" id="account-button" type="button" hidden aria-label="Tài khoản"></button>
+      <div class="header-top">
+        <a class="brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc">
+          <span class="brand-mark" aria-hidden="true">⌕</span>
+          <span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CỘNG ĐỒNG TRƯỜNG HỌC</small></span>
+        </a>
+        <label class="header-search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search-input" type="search" list="search-suggestions" placeholder="Tìm đồ vật của bạn..." autocomplete="off" aria-label="Tìm kiếm đồ thất lạc">
+          <datalist id="search-suggestions"></datalist>
+        </label>
+        <div class="top-actions">
+          <button class="button button-primary" id="create-button" type="button"><span>＋</span> Đăng tin</button>
+          <button class="button button-outline" id="auth-button" type="button">Đăng nhập</button>
+          <button class="button button-signup" id="register-button" type="button">Đăng ký</button>
+          <div class="account-menu" id="account-menu" hidden>
+            <button class="account-chip" id="account-button" type="button" aria-label="Mở menu tài khoản" aria-expanded="false"></button>
+            <div class="account-dropdown" id="account-dropdown" hidden>
+              <a href="#my-posts" data-page="my-posts">Tin của tôi</a>
+              <a class="account-admin-link" href="#admin" data-page="admin" hidden>Duyệt tin</a>
+              <button type="button" data-logout>Đăng xuất</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-row" id="nav-row">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
+        <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+          <a class="nav-link active" href="#home" data-page="home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-link-label">Trang chủ</span></a>
+          <a class="nav-link" href="#feed" data-filter-type="lost"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-link-label">Tin mất đồ</span></a>
+          <a class="nav-link" href="#feed" data-filter-type="found"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-link-label">Nhặt được</span></a>
+          <a class="nav-link my-posts-nav" href="#my-posts" data-page="my-posts" hidden><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-link-label">Tin của tôi</span></a>
+          <a class="nav-link" href="#guide" data-guide><span class="nav-icon" aria-hidden="true">♡</span><span class="nav-link-label">Hướng dẫn</span></a>
+          <a class="nav-link admin-nav" href="#admin" data-page="admin" hidden><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-link-label">Duyệt tin</span><span class="nav-badge" id="pending-count" hidden>0</span></a>
+        </nav>
       </div>
     </header>
 
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="pulse-dot"></span> KẾT NỐI CỘNG ĐỒNG TRƯỜNG MÌNH</div>
-          <h1>Một món đồ nhỏ,<br>một <em>niềm vui</em> lớn.</h1>
-          <p>Đăng tin tìm đồ thất lạc hoặc giúp món đồ bạn nhặt được trở về đúng chủ nhân.</p>
-          <div class="hero-buttons">
-            <button class="button button-primary button-large" id="hero-create" type="button">＋ Đăng tin ngay</button>
-            <a class="button button-quiet button-large" href="#feed">Khám phá bảng tin <span>↓</span></a>
+          <div class="hero-tip">
+            <span class="hero-tip-dot"></span><strong>Mẹo khi mất đồ</strong>
+            <button type="button" data-lost-tips>Xem ngay</button>
           </div>
-          <div class="hero-trust"><span class="avatar-stack"><i>🎒</i><i>📚</i><i>🧸</i></span><span><b id="hero-total">0</b> món đồ đang được cộng đồng tìm kiếm</span></div>
+          <h1>Kết nối <i>·</i> Tìm kiếm <i>·</i> Hoàn trả</h1>
+          <p>Website tìm đồ thất lạc của cộng đồng trường học. Đăng tin tìm thẻ sinh viên, ví, điện thoại, chìa khóa, sách vở...</p>
+          <div class="hero-categories" aria-label="Lọc tin theo danh mục">
+            <button type="button" data-category-filter="Đồ dùng học tập"><span>🎓</span>Thẻ SV/CCCD</button>
+            <button type="button" data-category-filter="Đồ cá nhân"><span>👛</span>Ví/Tiền</button>
+            <button type="button" data-category-filter="Thiết bị"><span>📱</span>Điện thoại/Thiết bị</button>
+            <button type="button" data-category-filter="Đồ cá nhân"><span>🔑</span>Chìa khóa</button>
+            <button type="button" data-category-filter="Đồ dùng học tập"><span>📚</span>Sách vở/Dụng cụ</button>
+            <button type="button" data-category-filter="Đồ cá nhân"><span>🎒</span>Balo/Túi</button>
+            <button type="button" data-category-filter="Đồ cá nhân"><span>🧢</span>Quần áo/Phụ kiện</button>
+            <button type="button" data-category-filter="Khác"><span>✨</span>Khác</button>
+          </div>
+          <section class="quick-stats" aria-label="Thống kê cộng đồng">
+            <div><span class="stat-icon">♧</span><p><strong id="stat-members">0</strong><small>Thành viên</small></p></div>
+            <div><span class="stat-icon">⌕</span><p><strong id="stat-open">0</strong><small>Tin tìm đồ</small></p></div>
+            <div><span class="stat-icon">♥</span><p><strong id="stat-returned">0</strong><small>Đồ đã trả lại</small></p></div>
+          </section>
+          <span id="hero-total" hidden>0</span>
+          <div class="hero-buttons">
+            <button class="button button-primary button-large" id="hero-create" type="button">Đăng tin ngay <span>→</span></button>
+          </div>
         </div>
         <div class="hero-art" aria-label="Tin mới nhất">
           <div class="art-sun"></div>
@@ -62,20 +99,12 @@
         </div>
       </section>
 
-      <section class="quick-stats" aria-label="Thống kê cộng đồng">
-        <div><span class="stat-icon stat-green">⌕</span><p><strong id="stat-open">0</strong><small>tin đang tìm chủ</small></p></div>
-        <div><span class="stat-icon stat-peach">♥</span><p><strong id="stat-returned">0</strong><small>món đồ đã trở về</small></p></div>
-        <div><span class="stat-icon stat-blue">♧</span><p><strong id="stat-members">0</strong><small>bạn cùng tham gia</small></p></div>
-        <div class="stat-note"><span>✦</span> Một cộng đồng nhỏ, những hành động tử tế mỗi ngày.</div>
-      </section>
-
       <section class="feed-section" id="feed">
         <div class="section-heading">
           <div><div class="eyebrow">CÙNG NHAU TÌM LẠI</div><h2>Bảng tin thất lạc <span class="heading-spark">✳</span></h2><p>Tin sẽ hiển thị sau khi admin duyệt.</p></div>
           <button class="button button-primary desktop-create" id="feed-create" type="button">＋ Đăng tin của bạn</button>
         </div>
         <div class="filter-panel">
-          <label class="search-field"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Tìm ví dụ: bình nước, thẻ sinh viên..." autocomplete="off" aria-label="Tìm kiếm tin"></label>
           <label class="filter-label"><span>Loại tin</span><select id="type-filter"><option value="all">Tất cả tin</option><option value="lost">Đang tìm đồ mất</option><option value="found">Đã nhặt được</option></select></label>
           <label class="filter-label"><span>Địa điểm</span><select id="place-filter"><option value="all">Toàn trường</option></select></label>
           <label class="filter-label"><span>Danh mục</span><select id="category-filter"><option value="all">Mọi danh mục</option><option value="Đồ dùng học tập">Đồ dùng học tập</option><option value="Đồ cá nhân">Đồ cá nhân</option><option value="Thiết bị">Thiết bị</option><option value="Khác">Khác</option></select></label>
@@ -114,6 +143,12 @@
       <button class="story-nav story-next" id="story-next" type="button" data-story-next aria-label="Tin tiếp theo">›</button>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/shared.js"></script>
+    <script src="js/stories.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/images.js"></script>
+    <script src="js/posts.js"></script>
+    <script src="js/admin.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
