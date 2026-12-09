@@ -107,7 +107,7 @@
       ? `<img src="${escapeHTML(images[0])}" alt="">`
       : `<span class="latest-post-emoji">${escapeHTML(latest.emoji || "📦")}</span>`;
     const imageContainer = $("#latest-post-image");
-    imageContainer.className = `latest-post-image${images.length ? "" : ` story-tone-${categoryTone(latest.category)}`}`;
+    imageContainer.className = `latest-post-image${images.length ? "" : ` story-tone-${categoryTone(latest.categoryId)}`}`;
     imageContainer.innerHTML = image;
     $("#latest-post-unread").textContent = unread.length ? `🔔 ${unread.length}` : "✓ Đã xem hết";
     const recentCount = approved.filter((item) => postTimestamp(item) >= Date.now() - 24 * 60 * 60 * 1000).length;
@@ -143,7 +143,7 @@
     const image = listingImages(item)[0];
     const photo = image
       ? `<img class="story-image" src="${escapeHTML(image)}" alt="">`
-      : `<div class="story-image story-tone-${categoryTone(item.category)}"><span>${escapeHTML(item.emoji || "📦")}</span></div>`;
+      : `<div class="story-image story-tone-${categoryTone(item.categoryId)}"><span>${escapeHTML(item.emoji || "📦")}</span></div>`;
     const typeLabel = item.type === "lost" ? "Mất đồ" : "Nhặt được";
     const ownerInitial = Array.from(String(item.owner || "?"))[0].toLocaleUpperCase("vi");
     const detailId = escapeHTML(item.id);

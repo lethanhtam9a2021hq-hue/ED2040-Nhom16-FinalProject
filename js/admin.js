@@ -28,7 +28,6 @@
       const thumb = image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.title)}">` : `<div class="card-placeholder">${escapeHTML(item.emoji || "📦")}</div>`;
       return `<article class="admin-item"><div class="admin-thumb">${thumb}</div><div><h3>${escapeHTML(item.title)} <span class="listing-badge ${item.type === "lost" ? "lost" : ""}" style="position:static">${item.type === "lost" ? "TÌM ĐỒ MẤT" : "NHẶT ĐƯỢC"}</span></h3><p>${escapeHTML(item.description)}</p><small>${escapeHTML(item.owner)} · ${escapeHTML(item.location)} · ${dateLabel(item.date)} · Liên hệ: ${escapeHTML(item.contact)}</small></div><div class="admin-actions"><button class="button button-danger" type="button" data-reject="${escapeHTML(item.id)}">Từ chối</button><button class="button button-approve" type="button" data-approve="${escapeHTML(item.id)}">Duyệt tin</button></div></article>`;
     }).join("") : '<div class="admin-empty">🎉<br><br>Không còn tin nào đang chờ duyệt.</div>'}</div>`;
-    document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === "admin"));
     document.title = "Duyệt tin — Lostedu";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }

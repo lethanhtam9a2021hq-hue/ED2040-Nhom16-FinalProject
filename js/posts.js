@@ -2,7 +2,7 @@
   "use strict";
 
   const app = window.Lostedu;
-  const { $, escapeHTML, today, dateLabel, makeId, listingImages } = app.helpers;
+  const { $, scrollToSection, escapeHTML, today, dateLabel, makeId, listingImages } = app.helpers;
   const { MAX_LISTING_IMAGES, locations, categories } = app.constants;
 
   function populateLocations() {
@@ -16,12 +16,12 @@
     const query = $("#search-input").value.trim().toLocaleLowerCase("vi");
     const type = $("#type-filter").value;
     const place = $("#place-filter").value;
-    const category = $("#category-filter").value;
+    const categoryId = $("#category-filter").value;
     const listings = app.state.listings.filter((item) => item.status === "approved")
       .filter((item) => !query || `${item.title} ${item.description} ${item.location} ${item.category} ${item.owner}`.toLocaleLowerCase("vi").includes(query))
       .filter((item) => type === "all" || item.type === type)
       .filter((item) => place === "all" || item.location === place)
-      .filter((item) => category === "all" || item.category === category)
+      .filter((item) => categoryId === "all" || item.categoryId === categoryId)
       .sort((a, b) => (a.state === "found") - (b.state === "found") || b.createdAt.localeCompare(a.createdAt));
     $("#results-count").textContent = `${listings.length} tin đang hiển thị`;
     $("#listing-grid").innerHTML = listings.map((item, index) => {
@@ -32,12 +32,16 @@
     }).join("");
     $("#empty-feed").hidden = listings.length > 0;
     $("#listing-grid").hidden = listings.length === 0;
-    document.querySelectorAll("[data-filter-type]").forEach((link) => {
-      link.classList.toggle("active", link.dataset.filterType === type);
-    });
-    document.querySelector('.nav-link[data-page="home"]')?.classList.toggle("active", type === "all");
+    const categoryHasListings = categoryId !== "all" && app.state.listings.some((item) => item.status === "approved" && item.categoryId === categoryId);
+    const emptyByCategory = categoryId !== "all" && !categoryHasListings;
+    $("#empty-title").textContent = emptyByCategory ? "Chưa có tin nào thuộc danh mục này" : "Chưa tìm thấy tin phù hợp";
+    $("#empty-copy").textContent = emptyByCategory
+      ? "Hãy đăng tin để cộng đồng cùng giúp bạn tìm hoặc trả lại món đồ."
+      : "Thử đổi từ khóa hoặc bộ lọc nhé.";
+    $("#empty-clear").hidden = emptyByCategory;
+    $("#empty-create").hidden = !emptyByCategory;
     document.querySelectorAll("[data-category-filter]").forEach((chip) => {
-      chip.classList.toggle("active", chip.dataset.categoryFilter === category && category !== "all");
+      chip.classList.toggle("active", chip.dataset.categoryFilter === categoryId && categoryId !== "all");
     });
     app.features.stories.renderLatestListing();
     app.updateStats();
@@ -71,13 +75,13 @@
     }
     app.features.images.reset(existing ? listingImages(existing) : []);
     const editing = Boolean(existing);
-    openModal(`<div class="eyebrow">CHIA SẺ VỚI CỘNG ĐỒNG</div><h2 class="modal-heading">${editing ? "Chỉnh sửa tin đăng" : "Đăng tin thất lạc"}</h2><p class="modal-copy">${editing ? "Tin đã sửa sẽ cần admin duyệt lại trước khi hiển thị." : "Tin đăng sẽ được admin duyệt trước khi xuất hiện công khai."}</p><form id="listing-form" data-edit-id="${editing ? escapeHTML(existing.id) : ""}" novalidate><div class="form-grid"><label class="form-field">Loại tin<select name="type" required><option value="lost">Mình làm mất đồ</option><option value="found">Mình nhặt được đồ</option></select></label><label class="form-field">Danh mục<select name="category" required>${categories.map((category) => `<option>${escapeHTML(category)}</option>`).join("")}</select></label><label class="form-field full-field">Tên món đồ<input name="title" required maxlength="80" placeholder="Ví dụ: Bình nước màu xanh"></label><label class="form-field">Địa điểm<select name="location" required>${locations.map((place) => `<option>${escapeHTML(place)}</option>`).join("")}</select></label><label class="form-field">Ngày mất / nhặt<input name="date" type="date" max="${today()}" value="${today()}" required></label><label class="form-field full-field">Mô tả<span class="form-hint">Mô tả đặc điểm để xác nhận món đồ. Tránh đăng thông tin nhạy cảm.</span><textarea name="description" required maxlength="500" placeholder="Màu sắc, đặc điểm nhận dạng, thời gian..."></textarea></label><label class="form-field full-field">Thông tin liên hệ<input name="contact" required maxlength="120" placeholder="Email trường học hoặc nơi có thể nhận đồ"><span class="form-hint">Thông tin này hiển thị công khai trong tin đăng.</span></label><div class="form-field full-field image-upload-field"><div class="image-upload-heading"><span>Ảnh món đồ <small>(tối đa 3 ảnh)</small></span><span id="image-count">0/3 ảnh</span></div><div class="image-upload-actions"><button class="button button-outline" type="button" data-pick-image="library">Chọn từ thư viện</button><button class="button button-outline" type="button" data-pick-image="camera">Chụp bằng camera</button><input id="library-image-input" type="file" accept="image/*" multiple hidden><input id="camera-image-input" type="file" accept="image/*" capture="environment" multiple hidden></div><span class="form-hint">Mỗi ảnh tối đa 8 MB; ảnh được nén trước khi lưu trên thiết bị này.</span><div class="image-preview-grid" id="image-preview-grid"></div></div></div><div class="form-error" id="form-error" role="alert"></div><div class="modal-actions"><button class="button button-outline" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit">${editing ? "Lưu thay đổi" : "Gửi tin chờ duyệt"} <span>→</span></button></div></form>`);
+    openModal(`<div class="eyebrow">CHIA SẺ VỚI CỘNG ĐỒNG</div><h2 class="modal-heading">${editing ? "Chỉnh sửa tin đăng" : "Đăng tin thất lạc"}</h2><p class="modal-copy">${editing ? "Tin đã sửa sẽ cần admin duyệt lại trước khi hiển thị." : "Tin đăng sẽ được admin duyệt trước khi xuất hiện công khai."}</p><form id="listing-form" data-edit-id="${editing ? escapeHTML(existing.id) : ""}" novalidate><div class="form-grid"><label class="form-field">Loại tin<select name="type" required><option value="lost">Mình làm mất đồ</option><option value="found">Mình nhặt được đồ</option></select></label><label class="form-field">Danh mục<select name="category" required>${categories.map(({ id, label }) => `<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join("")}</select></label><label class="form-field full-field">Tên món đồ<input name="title" required maxlength="80" placeholder="Ví dụ: Bình nước màu xanh"></label><label class="form-field">Địa điểm<select name="location" required>${locations.map((place) => `<option>${escapeHTML(place)}</option>`).join("")}</select></label><label class="form-field">Ngày mất / nhặt<input name="date" type="date" max="${today()}" value="${today()}" required></label><label class="form-field full-field">Mô tả<span class="form-hint">Mô tả đặc điểm để xác nhận món đồ. Tránh đăng thông tin nhạy cảm.</span><textarea name="description" required maxlength="500" placeholder="Màu sắc, đặc điểm nhận dạng, thời gian..."></textarea></label><label class="form-field full-field">Thông tin liên hệ<input name="contact" required maxlength="120" placeholder="Email trường học hoặc nơi có thể nhận đồ"><span class="form-hint">Thông tin này hiển thị công khai trong tin đăng.</span></label><div class="form-field full-field image-upload-field"><div class="image-upload-heading"><span>Ảnh món đồ <small>(tối đa 3 ảnh)</small></span><span id="image-count">0/3 ảnh</span></div><div class="image-upload-actions"><button class="button button-outline" type="button" data-pick-image="library">Chọn từ thư viện</button><button class="button button-outline" type="button" data-pick-image="camera">Chụp bằng camera</button><input id="library-image-input" type="file" accept="image/*" multiple hidden><input id="camera-image-input" type="file" accept="image/*" capture="environment" multiple hidden></div><span class="form-hint">Mỗi ảnh tối đa 8 MB; ảnh được nén trước khi lưu trên thiết bị này.</span><div class="image-preview-grid" id="image-preview-grid"></div></div></div><div class="form-error" id="form-error" role="alert"></div><div class="modal-actions"><button class="button button-outline" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit">${editing ? "Lưu thay đổi" : "Gửi tin chờ duyệt"} <span>→</span></button></div></form>`);
     const imageHint = $(".image-upload-field .form-hint");
     imageHint.textContent = "Bắt buộc đính kèm ít nhất 1 ảnh chụp hoặc chọn từ thư viện. Tối đa 3 ảnh, mỗi ảnh không quá 8 MB.";
     if (existing) {
       const form = $("#listing-form");
       form.elements.namedItem("type").value = existing.type;
-      form.elements.namedItem("category").value = existing.category;
+      form.elements.namedItem("category").value = existing.categoryId;
       form.elements.namedItem("title").value = existing.title;
       form.elements.namedItem("location").value = existing.location;
       form.elements.namedItem("date").value = existing.date;
@@ -102,6 +106,11 @@
       return;
     }
     const formData = new FormData(form);
+    const category = categories.find((option) => option.id === String(formData.get("category")));
+    if (!category) {
+      $("#form-error").textContent = "Vui lòng chọn một danh mục hợp lệ.";
+      return;
+    }
     const editId = form.dataset.editId;
     const existingIndex = editId ? app.state.listings.findIndex((listing) => listing.id === editId && listing.ownerEmail === app.currentUser.email) : -1;
     if (editId && existingIndex < 0) {
@@ -113,8 +122,9 @@
       ...(previous || {}),
       id: previous ? previous.id : makeId(),
       type: String(formData.get("type")),
+      categoryId: category.id,
       title: String(formData.get("title")).trim(),
-      category: String(formData.get("category")),
+      category: category.label,
       location: String(formData.get("location")),
       date: String(formData.get("date")),
       description: String(formData.get("description")).trim(),
@@ -169,7 +179,6 @@
     detailPage.hidden = false;
     $("#my-posts-view").hidden = true;
     detailPage.innerHTML = `<a class="detail-back" href="#home">← Quay lại bảng tin</a><article class="detail-page-card">${image}<div class="detail-page-content"><div class="detail-meta"><span class="listing-badge ${item.state === "found" ? "done" : item.type === "lost" ? "lost" : ""}" style="position:static">${item.state === "found" ? "ĐÃ TÌM THẤY" : item.type === "lost" ? "ĐANG TÌM ĐỒ MẤT" : "ĐÃ NHẶT ĐƯỢC"}</span><span>${escapeHTML(item.category)}</span></div><h1 class="detail-title">${escapeHTML(item.title)}</h1><p class="detail-description">${escapeHTML(item.description)}</p><div class="detail-info"><div><span>ĐỊA ĐIỂM</span><strong>⌖ ${escapeHTML(item.location)}</strong></div><div><span>NGÀY ĐĂNG</span><strong>${dateLabel(item.date)}</strong></div><div><span>NGƯỜI ĐĂNG</span><strong>${escapeHTML(item.owner)}</strong></div><div><span>TRẠNG THÁI</span><strong>${item.state === "found" ? "Đã tìm thấy" : "Đang hoạt động"}</strong></div></div><div class="contact-box"><div><small>LIÊN HỆ NGƯỜI ĐĂNG / NƠI GIỮ ĐỒ</small><strong>${escapeHTML(item.contact)}</strong></div>${contactAction}</div>${canEdit || canMarkFound ? `<div class="modal-actions">${canEdit ? `<button class="button button-outline" type="button" data-edit-listing="${escapeHTML(item.id)}">✎ Sửa tin</button>` : ""}${canMarkFound ? `<button class="button button-outline" type="button" data-mark-found="${escapeHTML(item.id)}">✓ Đánh dấu đã tìm thấy</button>` : ""}</div>` : ""}</div></article>`;
-    document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === "home"));
     document.title = `${item.title} — Lostedu`;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -192,7 +201,6 @@
       const status = item.status === "pending" ? "ĐANG CHỜ DUYỆT" : item.state === "found" ? "ĐÃ TÌM THẤY" : "ĐANG HIỂN THỊ";
       return `<article class="my-post-row"><div class="my-post-thumb">${thumb}</div><div class="my-post-copy"><div class="my-post-meta">${status} · ${dateLabel(item.date)}</div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.location)} · ${images.length} ảnh</p></div><div class="my-post-actions">${item.status === "approved" ? `<a class="button button-outline" href="#detail/${encodeURIComponent(item.id)}">Xem tin</a>` : ""}<button class="button button-primary" type="button" data-edit-listing="${escapeHTML(item.id)}">Sửa tin</button></div></article>`;
     }).join("") : '<div class="admin-empty">Bạn chưa đăng tin nào.</div>'}</div>`;
-    document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === "my-posts"));
     document.title = "Tin của tôi — Lostedu";
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -203,7 +211,6 @@
     $("#my-posts-view").hidden = true;
     const admin = $("#admin-view");
     if (admin) admin.classList.add("page-hidden");
-    document.querySelectorAll(".nav-link").forEach((link) => link.classList.toggle("active", link.dataset.page === "home"));
     document.title = "Lostedu - Tìm đồ thất lạc";
     renderListings();
   }
@@ -220,20 +227,35 @@
   }
 
   function route() {
-    if (location.hash === "#admin") app.features.admin.showAdmin();
-    else if (location.hash === "#my-posts") showMyPosts();
-    else if (location.hash.startsWith("#detail/")) {
+    const hash = location.hash;
+    if (hash === "#admin") app.features.admin.showAdmin();
+    else if (hash === "#my-posts") showMyPosts();
+    else if (hash.startsWith("#detail/")) {
       let id;
       try {
-        id = decodeURIComponent(location.hash.slice("#detail/".length));
+        id = decodeURIComponent(hash.slice("#detail/".length));
       } catch (error) {
         console.error("Đường dẫn tin đăng không hợp lệ:", error);
         showHome();
+        scrollToSection("#home");
         app.showToast("Đường dẫn tin đăng không hợp lệ.");
         return;
       }
       showDetail(id);
-    } else showHome();
+    } else if (hash === "#feed/lost" || hash === "#feed/found") {
+      $("#type-filter").value = hash === "#feed/lost" ? "lost" : "found";
+      showHome();
+      scrollToSection("#feed");
+    } else if (hash === "#feed") {
+      showHome();
+      scrollToSection("#feed");
+    } else if (hash === "#guide") {
+      showHome();
+      scrollToSection("#guide");
+    } else {
+      showHome();
+      if (hash === "#home" || !hash) scrollToSection("#home");
+    }
   }
 
   app.features.posts = {

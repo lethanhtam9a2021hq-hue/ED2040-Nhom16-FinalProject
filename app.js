@@ -2,8 +2,9 @@
   "use strict";
 
   const app = window.Lostedu;
-  const { $ } = app.helpers;
+  const { $, scrollToSection } = app.helpers;
   const { auth, images, posts, stories, admin } = app.features;
+  let scrollNavigationTimer;
 
   function closeAccountMenu() {
     $("#account-dropdown").hidden = true;
@@ -16,12 +17,76 @@
     const isOpen = navRow.classList.toggle("is-open");
     toggle.setAttribute("aria-expanded", String(isOpen));
     toggle.setAttribute("aria-label", isOpen ? "Đóng menu" : "Mở menu");
+    updateActiveNavigation();
   }
 
-  function applyCategoryFilter(category) {
-    $("#category-filter").value = category;
+  function updateActiveNavigation() {
+    const hash = location.hash || "#home";
+    let selector = '.nav-link[data-page="home"]';
+    if (hash === "#feed/lost") selector = '.nav-link[data-filter-type="lost"]';
+    else if (hash === "#feed/found") selector = '.nav-link[data-filter-type="found"]';
+    else if (hash === "#my-posts") selector = '.nav-link[data-page="my-posts"]';
+    else if (hash === "#guide") selector = ".nav-link[data-guide]";
+    else if (hash === "#admin") selector = '.nav-link[data-page="admin"]';
+
+    const links = document.querySelectorAll("#main-nav .nav-link");
+    let activeLink = document.querySelector(selector);
+    if (!activeLink || activeLink.hidden) activeLink = document.querySelector('#main-nav .nav-link[data-page="home"]');
+    links.forEach((link) => link.classList.toggle("active", link === activeLink));
+
+    const indicator = $("#nav-indicator");
+    const nav = $("#main-nav");
+    const navRow = $("#nav-row");
+    const label = activeLink?.querySelector(".nav-link-label");
+    if (!indicator || !nav || !navRow || !label || nav.getClientRects().length === 0) {
+      if (indicator) indicator.style.width = "0px";
+      return;
+    }
+
+    const isMobile = window.matchMedia("(max-width: 900px)").matches;
+    const origin = isMobile ? nav : navRow;
+    const originRect = origin.getBoundingClientRect();
+    const labelRect = label.getBoundingClientRect();
+    const x = labelRect.left - originRect.left;
+    const y = labelRect.bottom - originRect.top + (isMobile ? 2 : 6);
+    indicator.style.width = `${labelRect.width}px`;
+    indicator.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  function navigateToHash(hash) {
+    if (location.hash === hash) {
+      posts.route();
+      updateActiveNavigation();
+    } else {
+      location.hash = hash;
+    }
+  }
+
+  function feedHashForType() {
+    const type = $("#type-filter").value;
+    return type === "lost" || type === "found" ? `#feed/${type}` : "#feed";
+  }
+
+  function syncNavigationHashToScroll() {
+    if (location.hash === "#admin" || location.hash === "#my-posts" || location.hash.startsWith("#detail/")) return;
+    const headerHeight = $(".topbar").getBoundingClientRect().height;
+    const threshold = Math.max(headerHeight + 100, window.innerHeight * 0.78);
+    let hash = "#home";
+    if ($("#guide").getBoundingClientRect().top <= threshold) hash = "#guide";
+    else if ($("#feed").getBoundingClientRect().top <= threshold) hash = feedHashForType();
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    updateActiveNavigation();
+  }
+
+  function scheduleScrollNavigationSync() {
+    clearTimeout(scrollNavigationTimer);
+    scrollNavigationTimer = setTimeout(syncNavigationHashToScroll, 140);
+  }
+
+  function applyCategoryFilter(categoryId) {
+    $("#category-filter").value = categoryId;
     posts.renderListings();
-    $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToSection("#feed");
   }
 
   function animateHeroStats() {
@@ -56,6 +121,24 @@
       target.setAttribute("aria-expanded", String(!dropdown.hidden));
       return;
     }
+    if (target.matches('a[href="#home"]')) {
+      event.preventDefault();
+      if (target.closest("#nav-row")) {
+        $("#nav-row").classList.remove("is-open");
+        $("#menu-toggle").setAttribute("aria-expanded", "false");
+        $("#menu-toggle").setAttribute("aria-label", "Mở menu");
+      }
+      navigateToHash("#home");
+      return;
+    }
+    if (target.closest("#main-nav")) {
+      event.preventDefault();
+      $("#nav-row").classList.remove("is-open");
+      $("#menu-toggle").setAttribute("aria-expanded", "false");
+      $("#menu-toggle").setAttribute("aria-label", "Mở menu");
+      navigateToHash(target.getAttribute("href"));
+      return;
+    }
     if (target.hasAttribute("data-logout")) {
       if (confirm("Bạn muốn đăng xuất khỏi tài khoản này?")) auth.logout();
       closeAccountMenu();
@@ -66,25 +149,12 @@
       return;
     }
     if (target.hasAttribute("data-lost-tips")) {
-      posts.openModal('<div class="eyebrow">MẸO AN TOÀN</div><h2 class="modal-heading">Bình tĩnh, mình sẽ cùng tìm lại</h2><p class="modal-copy">Nhớ lại thời gian và khu vực cuối cùng bạn còn giữ món đồ. Hỏi phòng bảo vệ hoặc văn phòng trường, sau đó đăng tin kèm ảnh và đặc điểm nhận dạng.</p><div class="demo-callout"><b>Để an toàn:</b> Không công khai số điện thoại cá nhân, mật khẩu hoặc toàn bộ thông tin trên giấy tờ. Khi nhận đồ, hãy hẹn ở nơi đông người và xác minh đặc điểm riêng.</div>');
-      return;
-    }
-    if (target.hasAttribute("data-filter-type")) {
-      event.preventDefault();
-      $("#type-filter").value = target.dataset.filterType;
-      posts.renderListings();
-      $("#feed").scrollIntoView({ behavior: "smooth", block: "start" });
-      $("#nav-row").classList.remove("is-open");
-      $("#menu-toggle").setAttribute("aria-expanded", "false");
+      posts.openModal('<div class="lost-tips-content"><div class="eyebrow">MẸO AN TOÀN</div><h2 class="modal-heading">Mẹo nhắc nhở</h2><p class="modal-copy">Nhớ lại thời gian và khu vực cuối cùng bạn còn giữ món đồ. Hỏi phòng bảo vệ hoặc văn phòng trường, sau đó đăng tin kèm ảnh và đặc điểm nhận dạng.</p><div class="demo-callout"><b>Để an toàn:</b> Không công khai số điện thoại cá nhân, mật khẩu hoặc toàn bộ thông tin trên giấy tờ. Khi nhận đồ, hãy hẹn ở nơi đông người và xác minh đặc điểm riêng.</div></div>');
       return;
     }
     if (target.hasAttribute("data-category-filter")) {
       applyCategoryFilter(target.dataset.categoryFilter);
       return;
-    }
-    if (target.closest("#main-nav")) {
-      $("#nav-row").classList.remove("is-open");
-      $("#menu-toggle").setAttribute("aria-expanded", "false");
     }
 
     if (target.id === "latest-post-card") stories.openStoryViewer();
@@ -94,7 +164,8 @@
     if (target.hasAttribute("data-story-next")) stories.showNextStory();
     if (target.hasAttribute("data-story-explore")) {
       stories.closeStoryViewer(false);
-      location.hash = "#feed";
+      $("#type-filter").value = "all";
+      navigateToHash("#feed");
       return;
     }
     if (target.hasAttribute("data-story-detail")) {
@@ -105,7 +176,7 @@
     }
 
     if (target.id === "auth-button") auth.authModal("login");
-    if (["create-button", "hero-create", "feed-create", "guide-create"].includes(target.id)) posts.createModal();
+    if (["create-button", "hero-create", "feed-create", "guide-create", "empty-create"].includes(target.id)) posts.createModal();
     if (target.id === "modal-close" || target.hasAttribute("data-close-modal")) posts.closeModal();
     if (target.hasAttribute("data-auth-mode")) auth.authModal(target.dataset.authMode);
 
@@ -140,6 +211,7 @@
       if (target.dataset.page === "admin") admin.showAdmin();
       else if (target.dataset.page === "my-posts") posts.showMyPosts();
       else posts.showHome();
+      updateActiveNavigation();
     }
     if (target.id === "clear-filters" || target.id === "empty-clear") {
       $("#search-input").value = "";
@@ -147,6 +219,7 @@
       $("#place-filter").value = "all";
       $("#category-filter").value = "all";
       posts.renderListings();
+      navigateToHash("#feed");
     }
   }
 
@@ -162,6 +235,11 @@
       }
       return;
     }
+    if (event.key === "Enter" && event.target.matches("#search-input")) {
+      event.preventDefault();
+      navigateToHash(feedHashForType());
+      return;
+    }
     if (event.key === "Escape" && !$("#modal-backdrop").hidden) posts.closeModal();
   }
 
@@ -171,7 +249,10 @@
   }
 
   function handleChange(event) {
-    if (event.target.matches("#type-filter, #place-filter, #category-filter")) posts.renderListings();
+    if (event.target.matches("#type-filter")) {
+      posts.renderListings();
+      navigateToHash(feedHashForType());
+    } else if (event.target.matches("#place-filter, #category-filter")) posts.renderListings();
     if (event.target.matches("#library-image-input, #camera-image-input")) {
       const files = Array.from(event.target.files || []);
       event.target.value = "";
@@ -192,12 +273,19 @@
   $("#modal-backdrop").addEventListener("click", (event) => {
     if (event.target === $("#modal-backdrop")) posts.closeModal();
   });
-  window.addEventListener("hashchange", posts.route);
+  window.addEventListener("hashchange", () => {
+    posts.route();
+    updateActiveNavigation();
+  });
+  window.addEventListener("resize", updateActiveNavigation);
+  window.addEventListener("scroll", scheduleScrollNavigationSync, { passive: true });
 
   app.loadData();
   auth.updateAccountUI();
   posts.populateLocations();
   posts.renderListings();
   posts.route();
+  updateActiveNavigation();
+  if (document.fonts?.ready) document.fonts.ready.then(updateActiveNavigation);
   animateHeroStats();
 })();

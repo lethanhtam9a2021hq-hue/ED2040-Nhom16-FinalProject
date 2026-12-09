@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="styles.css?v=layout-2026-12-09">
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" id="home">
       <div class="header-top">
         <a class="brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc">
           <span class="brand-mark" aria-hidden="true">⌕</span>
@@ -41,11 +41,12 @@
         <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button>
         <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
           <a class="nav-link active" href="#home" data-page="home"><span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-link-label">Trang chủ</span></a>
-          <a class="nav-link" href="#feed" data-filter-type="lost"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-link-label">Tin mất đồ</span></a>
-          <a class="nav-link" href="#feed" data-filter-type="found"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-link-label">Nhặt được</span></a>
+          <a class="nav-link" href="#feed/lost" data-filter-type="lost"><span class="nav-icon" aria-hidden="true">⌕</span><span class="nav-link-label">Tin mất đồ</span></a>
+          <a class="nav-link" href="#feed/found" data-filter-type="found"><span class="nav-icon" aria-hidden="true">♧</span><span class="nav-link-label">Nhặt được</span></a>
           <a class="nav-link my-posts-nav" href="#my-posts" data-page="my-posts" hidden><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-link-label">Tin của tôi</span></a>
           <a class="nav-link" href="#guide" data-guide><span class="nav-icon" aria-hidden="true">♡</span><span class="nav-link-label">Hướng dẫn</span></a>
           <a class="nav-link admin-nav" href="#admin" data-page="admin" hidden><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-link-label">Duyệt tin</span><span class="nav-badge" id="pending-count" hidden>0</span></a>
+          <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
         </nav>
       </div>
     </header>
@@ -60,14 +61,14 @@
           <h1>Kết nối <i>·</i> Tìm kiếm <i>·</i> Hoàn trả</h1>
           <p>Website tìm đồ thất lạc của cộng đồng trường học. Đăng tin tìm thẻ sinh viên, ví, điện thoại, chìa khóa, sách vở...</p>
           <div class="hero-categories" aria-label="Lọc tin theo danh mục">
-            <button type="button" data-category-filter="Đồ dùng học tập"><span>🎓</span>Thẻ SV/CCCD</button>
-            <button type="button" data-category-filter="Đồ cá nhân"><span>👛</span>Ví/Tiền</button>
-            <button type="button" data-category-filter="Thiết bị"><span>📱</span>Điện thoại/Thiết bị</button>
-            <button type="button" data-category-filter="Đồ cá nhân"><span>🔑</span>Chìa khóa</button>
-            <button type="button" data-category-filter="Đồ dùng học tập"><span>📚</span>Sách vở/Dụng cụ</button>
-            <button type="button" data-category-filter="Đồ cá nhân"><span>🎒</span>Balo/Túi</button>
-            <button type="button" data-category-filter="Đồ cá nhân"><span>🧢</span>Quần áo/Phụ kiện</button>
-            <button type="button" data-category-filter="Khác"><span>✨</span>Khác</button>
+            <button type="button" data-category-filter="student-card"><span>🎓</span>Thẻ SV/CCCD</button>
+            <button type="button" data-category-filter="wallet-money"><span>👛</span>Ví/Tiền</button>
+            <button type="button" data-category-filter="electronics"><span>📱</span>Điện thoại/Thiết bị</button>
+            <button type="button" data-category-filter="keys"><span>🔑</span>Chìa khóa</button>
+            <button type="button" data-category-filter="books-supplies"><span>📚</span>Sách vở/Dụng cụ</button>
+            <button type="button" data-category-filter="bags"><span>🎒</span>Balo/Túi</button>
+            <button type="button" data-category-filter="clothing-accessories"><span>🧢</span>Quần áo/Phụ kiện</button>
+            <button type="button" data-category-filter="other"><span>✨</span>Khác</button>
           </div>
           <section class="quick-stats" aria-label="Thống kê cộng đồng">
             <div><span class="stat-icon">♧</span><p><strong id="stat-members">0</strong><small>Thành viên</small></p></div>
@@ -107,11 +108,11 @@
         <div class="filter-panel">
           <label class="filter-label"><span>Loại tin</span><select id="type-filter"><option value="all">Tất cả tin</option><option value="lost">Đang tìm đồ mất</option><option value="found">Đã nhặt được</option></select></label>
           <label class="filter-label"><span>Địa điểm</span><select id="place-filter"><option value="all">Toàn trường</option></select></label>
-          <label class="filter-label"><span>Danh mục</span><select id="category-filter"><option value="all">Mọi danh mục</option><option value="Đồ dùng học tập">Đồ dùng học tập</option><option value="Đồ cá nhân">Đồ cá nhân</option><option value="Thiết bị">Thiết bị</option><option value="Khác">Khác</option></select></label>
+          <label class="filter-label"><span>Danh mục</span><select id="category-filter"><option value="all">Mọi danh mục</option><option value="student-card">Thẻ SV/CCCD</option><option value="wallet-money">Ví/Tiền</option><option value="electronics">Điện thoại/Thiết bị</option><option value="keys">Chìa khóa</option><option value="books-supplies">Sách vở/Dụng cụ</option><option value="bags">Balo/Túi</option><option value="clothing-accessories">Quần áo/Phụ kiện</option><option value="other">Khác</option></select></label>
         </div>
         <div class="results-line"><span id="results-count">Đang hiển thị tin mới nhất</span><button class="clear-filters" id="clear-filters" type="button">Xóa bộ lọc</button></div>
         <div class="listing-grid" id="listing-grid" aria-live="polite"></div>
-        <div class="empty-feed" id="empty-feed" hidden><div>🍃</div><h3>Chưa tìm thấy tin phù hợp</h3><p>Thử đổi từ khóa hoặc bộ lọc nhé.</p><button class="button button-outline" id="empty-clear" type="button">Xóa bộ lọc</button></div>
+        <div class="empty-feed" id="empty-feed" hidden><div>🍃</div><h3 id="empty-title">Chưa tìm thấy tin phù hợp</h3><p id="empty-copy">Thử đổi từ khóa hoặc bộ lọc nhé.</p><button class="button button-outline" id="empty-clear" type="button">Xóa bộ lọc</button><button class="button button-primary" id="empty-create" type="button" hidden>＋ Đăng tin</button></div>
       </section>
 
       <section class="kindness-banner" id="guide">
