@@ -3,7 +3,6 @@
 
   const app = window.Lostedu;
   const { $ } = app.helpers;
-  const { ADMIN_EMAIL, ADMIN_PASSWORD, SESSION_KEY } = app.constants;
   let currentAuthMode = "login";
 
   function updateAccountUI() {
@@ -38,10 +37,34 @@
   function authModal(mode = "login") {
     currentAuthMode = mode;
     const register = mode === "register";
-    app.features.posts.openModal(`<div class="eyebrow">CỘNG ĐỒNG TRƯỜNG MÌNH</div><h2 class="modal-heading">${register ? "Tạo tài khoản mới" : "Chào mừng bạn trở lại"}</h2><p class="modal-copy">${register ? "Tạo tài khoản để đăng tin và kết nối với cộng đồng." : "Đăng nhập để quản lý tin đăng và giúp đồ thất lạc về đúng chủ."}</p><div class="auth-tabs"><button type="button" class="${register ? "" : "active"}" data-auth-mode="login">Đăng nhập</button><button type="button" class="${register ? "active" : ""}" data-auth-mode="register">Đăng ký</button></div><form id="auth-form" novalidate><div class="form-grid">${register ? '<label class="form-field full-field">Họ và tên<input name="name" required maxlength="60" autocomplete="name" placeholder="Tên của bạn"></label>' : ""}<label class="form-field full-field">Email trường học<input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="ban@truong.edu.vn"></label><label class="form-field full-field">Mật khẩu<input name="password" type="password" required minlength="6" maxlength="128" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Ít nhất 6 ký tự"></label></div><div class="form-error" id="form-error" role="alert"></div><button class="button button-primary" type="submit" style="width:100%;margin-top:5px">${register ? "Tạo tài khoản" : "Đăng nhập"} <span>→</span></button></form><div class="demo-callout"><b>Tài khoản admin demo:</b> ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}<br>Tài khoản và dữ liệu chỉ được lưu trên trình duyệt này; đây chưa phải hệ thống xác thực an toàn có máy chủ.</div>`);
+    const callout = register
+      ? `<div class="demo-callout demo-callout-note">Tạo tài khoản mới sẽ lưu trên Supabase và có thể sử dụng trên các thiết bị khác.</div>`
+      : `<div class="demo-callout"><b>Tài khoản Lostedu</b><small class="demo-note">Đăng nhập bằng tài khoản đã đăng ký trên hệ thống. Quyền quản trị được cấp trong cấu hình Supabase.</small></div>`;
+    app.features.posts.openModal(`<div class="eyebrow">CỘNG ĐỒNG TRƯỜNG MÌNH</div><h2 class="modal-heading">${register ? "Tạo tài khoản mới" : "Chào mừng bạn trở lại"}</h2><p class="modal-copy">${register ? "Tạo tài khoản để đăng tin và kết nối với cộng đồng." : "Đăng nhập để quản lý tin đăng và giúp đồ thất lạc về đúng chủ."}</p><div class="auth-tabs"><button type="button" class="${register ? "" : "active"}" data-auth-mode="login">Đăng nhập</button><button type="button" class="${register ? "active" : ""}" data-auth-mode="register">Đăng ký</button></div><form id="auth-form" novalidate><div class="form-grid">${register ? '<label class="form-field full-field">Họ và tên<input name="name" required maxlength="60" autocomplete="name" placeholder="Tên của bạn"></label>' : ""}<label class="form-field full-field">Email trường học<input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="ban@truong.edu.vn"></label><label class="form-field full-field">Mật khẩu<input name="password" type="password" required minlength="6" maxlength="128" autocomplete="${register ? "new-password" : "current-password"}" placeholder="Ít nhất 6 ký tự"></label></div><div class="form-error" id="form-error" role="alert"></div><button class="button button-primary" type="submit" style="width:100%;margin-top:5px">${register ? "Tạo tài khoản" : "Đăng nhập"} <span>→</span></button></form>${callout}`);
   }
 
-  function handleAuth(event) {
+  async function setUserFromAuth(user) {
+    if (!user) {
+      app.currentUser = null;
+      updateAccountUI();
+      return;
+    }
+    const client = app.requireSupabase();
+    const { data: profile, error } = await client.from("profiles")
+      .select("id,email,display_name,role")
+      .eq("id", user.id)
+      .single();
+    if (error) throw new Error(`Không thể tải hồ sơ tài khoản: ${error.message}`);
+    app.currentUser = {
+      id: user.id,
+      email: profile.email,
+      name: profile.display_name,
+      role: profile.role
+    };
+    updateAccountUI();
+  }
+
+  async function handleAuth(event) {
     event.preventDefault();
     const form = $("#auth-form");
     const formData = new FormData(form);
@@ -50,48 +73,84 @@
     const name = String(formData.get("name") || "").trim();
     const error = $("#form-error");
     if (!form.reportValidity()) return;
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
-      app.currentUser = { email, name: "Quản trị viên", role: "admin" };
-    } else if (currentAuthMode === "register") {
-      if (app.state.users.some((user) => user.email === email)) {
-        error.textContent = "Email này đã có tài khoản. Hãy đăng nhập nhé.";
-        return;
+    error.textContent = "";
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+
+    try {
+      const client = app.requireSupabase();
+      if (currentAuthMode === "register") {
+        const { data, error: signUpError } = await client.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { display_name: name },
+            emailRedirectTo: `${location.origin}${location.pathname}`
+          }
+        });
+        if (signUpError) throw signUpError;
+        if (!data.session) {
+          app.features.posts.closeModal();
+          app.showToast("Đã tạo tài khoản. Hãy xác nhận email để đăng nhập.");
+          return;
+        }
+        await setUserFromAuth(data.user);
+      } else {
+        const { data, error: signInError } = await client.auth.signInWithPassword({ email, password });
+        if (signInError) throw signInError;
+        await setUserFromAuth(data.user);
       }
-      if (password.length < 6) {
-        error.textContent = "Mật khẩu cần có ít nhất 6 ký tự.";
-        return;
-      }
-      const user = { email, password, name, role: "student" };
-      app.state.users.push(user);
-      if (!app.saveData()) {
-        app.state.users = app.state.users.filter((item) => item.email !== email);
-        return;
-      }
-      app.currentUser = { email, name, role: "student" };
-    } else {
-      const user = app.state.users.find((item) => item.email === email && item.password === password);
-      if (!user) {
-        error.textContent = "Email hoặc mật khẩu chưa chính xác.";
-        return;
-      }
-      app.currentUser = { email: user.email, name: user.name, role: user.role };
+
+      await app.loadData();
+      await app.features.stories.loadReadState();
+      app.features.posts.populateLocations();
+      app.features.posts.renderListings();
+      await app.subscribeRealtime();
+      app.features.posts.closeModal();
+      app.showToast(`Xin chào ${app.currentUser.name}!`);
+      app.showUnreadNotifications().catch(app.reportRemoteError);
+      if (app.currentUser.role === "admin" && location.hash === "#admin") app.features.admin.showAdmin();
+      else if (location.hash === "#my-posts") app.features.posts.showMyPosts();
+    } catch (authError) {
+      console.error("Không thể xác thực tài khoản Lostedu:", authError);
+      error.textContent = authError.message || "Không thể đăng nhập. Vui lòng kiểm tra tài khoản và thử lại.";
+    } finally {
+      if (submit.isConnected) submit.disabled = false;
     }
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(app.currentUser));
-    updateAccountUI();
-    app.features.posts.closeModal();
-    app.features.posts.renderListings();
-    app.showToast(`Xin chào ${app.currentUser.name}!`);
-    if (app.currentUser.role === "admin" && location.hash === "#admin") app.features.admin.showAdmin();
-    else if (location.hash === "#my-posts") app.features.posts.showMyPosts();
   }
 
-  function logout() {
-    app.currentUser = null;
-    sessionStorage.removeItem(SESSION_KEY);
-    updateAccountUI();
-    app.features.posts.showHome();
-    app.showToast("Bạn đã đăng xuất.");
+  async function restoreSession() {
+    const client = app.requireSupabase();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw new Error(`Không thể khôi phục phiên đăng nhập: ${error.message}`);
+    if (!data.session) {
+      app.currentUser = null;
+      updateAccountUI();
+      return;
+    }
+    await setUserFromAuth(data.session.user);
   }
 
-  app.features.auth = { updateAccountUI, authModal, handleAuth, logout };
+  async function logout() {
+    try {
+      const client = app.requireSupabase();
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+      await app.stopRealtime();
+      app.currentUser = null;
+      app.state.notifications = [];
+      app.state.listings = [];
+      updateAccountUI();
+      app.features.posts.showHome();
+      await app.loadData();
+      await app.features.stories.loadReadState();
+      app.features.posts.populateLocations();
+      app.features.posts.renderListings();
+      app.showToast("Bạn đã đăng xuất.");
+    } catch (error) {
+      app.reportRemoteError(error);
+    }
+  }
+
+  app.features.auth = { updateAccountUI, authModal, handleAuth, restoreSession, logout };
 })();

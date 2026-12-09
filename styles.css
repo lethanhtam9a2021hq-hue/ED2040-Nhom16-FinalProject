@@ -943,3 +943,10 @@ footer{border-color:#ececf1;color:#758196;background:#fff}
 .listing-badge.done{color:#52647a;background:#e8edf7}
 @media(max-width:620px){.hero-copy .quick-stats>div{border:1px solid #ffffffd9}}
 .brand b{justify-self:start;padding:1px 5px;border-radius:4px;color:#fff;background:#bd7898}
+.demo-callout{display:grid;gap:8px;margin-top:16px;padding:14px;border:1px solid #e8cfdb;border-left:4px solid #bd7898;border-radius:10px;color:#465166;background:#fbf0f5;font-size:12px;line-height:1.5}
+.demo-callout>b{color:#68445d;font-size:14px}
+.demo-credentials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.demo-credentials>span{display:grid;gap:3px;padding:9px 10px;border:1px solid #eee1e8;border-radius:7px;background:#fff}
+.demo-credentials small,.demo-note{color:#667286;font-size:11px}
+.demo-credentials code{overflow-wrap:anywhere;color:#493b55;font:700 13px "Times New Roman",Times,serif}
+@media(max-width:420px){.demo-credentials{grid-template-columns:1fr}}

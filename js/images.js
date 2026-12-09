@@ -19,6 +19,61 @@
     return [...imageSelection.existing, ...imageSelection.added];
   }
 
+  async function uploadSelectedImages(userId, listingId) {
+    const client = app.requireSupabase();
+    const uploadedPaths = [];
+    const uploadedUrls = [];
+    try {
+      for (const dataUrl of imageSelection.added) {
+        const response = await fetch(dataUrl);
+        if (!response.ok) throw new Error("Không thể chuẩn bị ảnh để tải lên.");
+        const blob = await response.blob();
+        const path = `${userId}/${listingId}/${crypto.randomUUID()}.jpg`;
+        const { error } = await client.storage.from("listing-images").upload(path, blob, {
+          contentType: "image/jpeg",
+          upsert: false
+        });
+        if (error) throw new Error(`Không thể tải ảnh lên Supabase: ${error.message}`);
+        uploadedPaths.push(path);
+        uploadedUrls.push(client.storage.from("listing-images").getPublicUrl(path).data.publicUrl);
+      }
+      return {
+        urls: [...imageSelection.existing, ...uploadedUrls],
+        uploadedPaths,
+        uploadedUrls
+      };
+    } catch (error) {
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await client.storage.from("listing-images").remove(uploadedPaths);
+        if (cleanupError) {
+          console.error("Không thể dọn ảnh tải lên chưa sử dụng:", cleanupError);
+          throw new Error(`${error.message} Dọn ảnh tạm cũng thất bại: ${cleanupError.message}`);
+        }
+      }
+      throw error;
+    }
+  }
+
+  function storagePathFromUrl(url) {
+    const marker = "/storage/v1/object/public/listing-images/";
+    const index = url.indexOf(marker);
+    if (index < 0) return null;
+    try {
+      return decodeURIComponent(url.slice(index + marker.length).split("?")[0]);
+    } catch (error) {
+      console.error("Đường dẫn ảnh Supabase không hợp lệ:", error);
+      return null;
+    }
+  }
+
+  async function removeStoredImages(urls, userId) {
+    const paths = urls.map(storagePathFromUrl)
+      .filter((path) => path && path.startsWith(`${userId}/`));
+    if (!paths.length) return;
+    const { error } = await app.requireSupabase().storage.from("listing-images").remove(paths);
+    if (error) throw new Error(`Không thể xóa ảnh cũ khỏi Supabase Storage: ${error.message}`);
+  }
+
   function removeSelectedImage(type, index) {
     const collection = type === "existing" ? imageSelection.existing : imageSelection.added;
     collection.splice(index, 1);
@@ -121,6 +176,8 @@
   app.features.images = {
     reset,
     selectedImages,
+    uploadSelectedImages,
+    removeStoredImages,
     removeSelectedImage,
     renderImagePreviews,
     addSelectedImages,

@@ -3,7 +3,6 @@
 
   const app = window.Lostedu;
   const { $, escapeHTML, listingImages, categoryTone, avatarTone, postTimestamp, postTimeLabel } = app.helpers;
-  const { READS_KEY } = app.constants;
 
   let storyPosts = [];
   let storyIndex = 0;
@@ -12,47 +11,20 @@
   let storyTransitionToken = 0;
   let storyGesture = null;
   let storySeenPostIds = new Set();
+  let readPostIds = new Set();
   let suppressStoryClickUntil = 0;
-  let readStorageWarningShown = false;
   let storyPreviousBodyOverflow = "";
   let preloadedStoryImage = null;
 
-  function readStorageKey() {
-    const identity = app.currentUser ? `user:${app.currentUser.email.toLocaleLowerCase("vi")}` : "guest";
-    return `${READS_KEY}:${identity}`;
+  async function loadReadState() {
+    readPostIds = new Set(await app.loadReadIds());
+    renderLatestListing();
   }
 
-  function reportReadStorageError(error) {
-    console.error("Không thể cập nhật trạng thái đã đọc:", error);
-    if (!readStorageWarningShown) {
-      app.showToast("Không thể lưu trạng thái tin đã đọc trên thiết bị này.");
-      readStorageWarningShown = true;
-    }
-  }
-
-  function loadReadState() {
-    try {
-      const saved = localStorage.getItem(readStorageKey());
-      if (!saved) return {};
-      const parsed = JSON.parse(saved);
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new TypeError("Danh sách tin đã đọc không hợp lệ");
-      }
-      return parsed;
-    } catch (error) {
-      reportReadStorageError(error);
-      return {};
-    }
-  }
-
-  function saveReadState(readState) {
-    try {
-      localStorage.setItem(readStorageKey(), JSON.stringify(readState));
-      return true;
-    } catch (error) {
-      reportReadStorageError(error);
-      return false;
-    }
+  function applyRemoteRead(id) {
+    if (!id || readPostIds.has(id)) return;
+    readPostIds.add(id);
+    renderLatestListing();
   }
 
   function publicPostsNewestFirst() {
@@ -63,30 +35,25 @@
   }
 
   function unreadPosts(posts = publicPostsNewestFirst()) {
-    const readState = loadReadState();
     return posts.filter((item) => {
       const isOwnPost = app.currentUser && item.ownerEmail === app.currentUser.email;
-      return !isOwnPost && !Object.prototype.hasOwnProperty.call(readState, item.id);
+      return !isOwnPost && !readPostIds.has(item.id);
     });
   }
 
   function markPostsRead(posts) {
     const readablePosts = posts.filter((item) => item.status === "approved"
-      && !(app.currentUser && item.ownerEmail === app.currentUser.email));
+      && !(app.currentUser && item.ownerEmail === app.currentUser.email)
+      && !readPostIds.has(item.id));
     if (!readablePosts.length) return true;
-
-    const readState = loadReadState();
-    const readAt = new Date().toISOString();
-    let changed = false;
-    readablePosts.forEach((item) => {
-      if (!Object.prototype.hasOwnProperty.call(readState, item.id)) {
-        readState[item.id] = readAt;
-        changed = true;
-      }
-    });
-    if (!changed) return true;
-    if (!saveReadState(readState)) return false;
+    const ids = readablePosts.map((item) => item.id);
+    ids.forEach((id) => readPostIds.add(id));
     renderLatestListing();
+    app.saveReadIds(ids).catch((error) => {
+      ids.forEach((id) => readPostIds.delete(id));
+      app.reportRemoteError(error);
+      renderLatestListing();
+    });
     return true;
   }
 
@@ -293,6 +260,8 @@
 
   app.features.stories = {
     renderLatestListing,
+    loadReadState,
+    applyRemoteRead,
     unreadPosts,
     markPostsRead,
     openStoryViewer,

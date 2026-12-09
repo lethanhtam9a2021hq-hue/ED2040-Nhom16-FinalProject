@@ -123,7 +123,7 @@
       <section class="my-posts-view" id="my-posts-view" hidden></section>
     </main>
 
-    <footer><a class="brand footer-brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc"><span class="brand-mark">⌕</span><span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CÙNG NHAU TỬ TẾ HƠN</small></span></a><span>Được làm bằng sự tử tế <b class="footer-heart">♥</b> · Cộng đồng trường học</span><span class="local-note">Bản demo lưu dữ liệu trên trình duyệt này</span></footer>
+    <footer><a class="brand footer-brand" href="#home" aria-label="Lostedu - Tìm đồ thất lạc"><span class="brand-mark">⌕</span><span><span class="brand-title"><b>Lostedu</b> - Tìm đồ thất lạc</span><small>CÙNG NHAU TỬ TẾ HƠN</small></span></a><span>Được làm bằng sự tử tế <b class="footer-heart">♥</b> · Cộng đồng trường học</span><span class="local-note">Dữ liệu đồng bộ qua Supabase</span></footer>
 
     <div class="modal-backdrop" id="modal-backdrop" hidden>
       <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -144,12 +144,14 @@
       <button class="story-nav story-next" id="story-next" type="button" data-story-next aria-label="Tin tiếp theo">›</button>
     </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="js/shared.js"></script>
-    <script src="js/stories.js"></script>
-    <script src="js/auth.js"></script>
-    <script src="js/images.js"></script>
-    <script src="js/posts.js"></script>
-    <script src="js/admin.js"></script>
-    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js?v=20261210"></script>
+    <script src="js/shared.js?v=supabase-20261210"></script>
+    <script src="js/stories.js?v=supabase-20261210"></script>
+    <script src="js/auth.js?v=supabase-20261210"></script>
+    <script src="js/images.js?v=supabase-20261210"></script>
+    <script src="js/posts.js?v=supabase-20261210"></script>
+    <script src="js/admin.js?v=supabase-20261210"></script>
+    <script src="app.js?v=supabase-20261210"></script>
   </body>
 </html>

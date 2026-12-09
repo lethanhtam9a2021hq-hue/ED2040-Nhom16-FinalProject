@@ -32,20 +32,18 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleApprove(id, approved) {
-    const index = app.state.listings.findIndex((item) => item.id === id && item.status === "pending");
-    if (index < 0) return;
-    const item = app.state.listings[index];
-    if (approved) item.status = "approved";
-    else app.state.listings.splice(index, 1);
-    if (!app.saveData()) {
-      if (approved) item.status = "pending";
-      else app.state.listings.splice(index, 0, item);
-      return;
+  async function handleApprove(id, approved) {
+    const item = app.state.listings.find((listing) => listing.id === id && listing.status === "pending");
+    if (!item) return;
+    try {
+      if (approved) await app.updateListingStatus(id, "approved");
+      else await app.deleteListing(id);
+      app.features.posts.renderListings();
+      showAdmin();
+      app.showToast(approved ? "Tin đã được duyệt và hiển thị trên bảng tin." : "Tin đã bị từ chối.");
+    } catch (error) {
+      app.reportRemoteError(error);
     }
-    app.features.posts.renderListings();
-    showAdmin();
-    app.showToast(approved ? "Tin đã được duyệt và hiển thị trên bảng tin." : "Tin đã bị từ chối.");
   }
 
   app.features.admin = { showAdmin, handleApprove };

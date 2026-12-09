@@ -1,51 +1,63 @@
 # Lostedu - Tìm đồ thất lạc
 
-Website Lost & Found tĩnh, không cần cài thư viện hay máy chủ để dùng thử.
+Website Lost & Found tĩnh cho trường học. Giao diện được host trên GitHub Pages; Supabase cung cấp đăng nhập, cơ sở dữ liệu, ảnh, trạng thái đã đọc, thông báo và cập nhật trực tiếp giữa các thiết bị.
 
-## Chạy website
+## Thiết lập Supabase
 
-Mở `index.html` bằng trình duyệt hiện đại. Có thể chạy trực tiếp bằng file hoặc dùng tiện ích Live Server trong VS Code.
+1. Tạo một project tại [Supabase](https://supabase.com/).
+2. Trong **SQL Editor**, chạy toàn bộ nội dung của `supabase/schema.sql`. Script tạo bảng, RLS policies, bucket `listing-images`, thông báo khi duyệt/từ chối, dữ liệu mẫu và cấu hình Realtime.
+3. Mở **Project Settings → API** và sao chép **Project URL** cùng **anon/public key** vào `supabase-config.js`:
+
+   ```js
+   window.LOSTEDU_SUPABASE_CONFIG = {
+     url: "https://your-project-id.supabase.co",
+     anonKey: "your-anon-public-key"
+   };
+   ```
+
+   Khóa anon/public được thiết kế để dùng ở frontend. **Không bao giờ** đặt `service_role` key trong website.
+4. Đăng ký tài khoản trong website. Để cấp quyền admin, chạy câu lệnh sau trong SQL Editor và thay email:
+
+   ```sql
+   update public.profiles
+   set role = 'admin'
+   where email = 'admin@truong.edu.vn';
+   ```
+
+   Đăng xuất rồi đăng nhập lại sau khi đổi quyền để website tải role mới.
+
+5. Trong **Authentication → URL Configuration**, đặt URL website GitHub Pages làm **Site URL** và thêm URL đó vào **Redirect URLs**. Nếu bật xác nhận email, người dùng cần xác nhận email trước khi đăng nhập.
+6. Mở `index.html` qua Live Server hoặc triển khai thư mục website lên GitHub Pages. Trang nạp `supabase-js` v2 từ CDN.
 
 ## Tính năng
 
-- Tạo tài khoản, đăng nhập và đăng xuất.
-- Gửi tin mất/nhặt được để admin duyệt; chỉnh sửa tin cũng cần duyệt lại. Mỗi tin bắt buộc có ít nhất 1 ảnh và hỗ trợ tối đa 3 ảnh bằng cách chọn từ thư viện hoặc chụp bằng camera trên thiết bị hỗ trợ.
-- Xem trước, xóa ảnh đã chọn; ảnh được nén trước khi lưu. Mỗi ảnh đầu vào tối đa 8 MB.
-- Tìm kiếm theo từ khóa; lọc theo loại tin, địa điểm và danh mục.
-- Tin đã duyệt mới xuất hiện trên bảng tin; ảnh đầu tiên được dùng làm ảnh đại diện. Nếu chưa có tin kèm ảnh, trang chủ hiển thị tin mới nhất.
-- Nhấn ảnh đại diện để mở đúng bài viết; trang chi tiết hiển thị tối đa 3 ảnh đã đăng cùng thông tin và cách liên hệ.
-- Widget "Tin mới nhất" hiển thị bài chưa đọc gần nhất; nhấn để xem từng tin dạng story, điều hướng bằng vuốt, nhấn hai mép, phím mũi tên hoặc nút điều khiển. Tin được đánh dấu đã đọc khi mở story hoặc trang chi tiết.
-- Chủ tin có thể đánh dấu món đồ đã tìm thấy.
-- Admin có trang riêng để duyệt hoặc từ chối các tin đang chờ.
-- Admin vẫn có đầy đủ chức năng như tài khoản thường: đăng tin, xem và chỉnh sửa tin của mình, tìm kiếm/lọc; ngoài ra có thêm mục duyệt tin.
-- Bố cục tương thích với điện thoại, máy tính bảng và máy tính.
+- Đăng ký/đăng nhập bằng Supabase Auth; hồ sơ và quyền admin lưu trong `profiles`.
+- Đăng tin mất/nhặt được có tối đa 3 ảnh. Ảnh được nén trên trình duyệt rồi tải lên Supabase Storage.
+- Tìm kiếm và lọc theo loại tin, địa điểm, danh mục; xem chi tiết và liên hệ.
+- Chủ tin đánh dấu đã tìm thấy; admin duyệt hoặc từ chối tin.
+- Tin mới, trạng thái duyệt, thông báo và trạng thái đã đọc đồng bộ qua Supabase; Realtime cập nhật bảng tin giữa các phiên đang mở.
+- RLS giới hạn tin chờ duyệt theo chủ sở hữu và chỉ cho admin duyệt/xóa tin.
+
+## Dữ liệu cũ
+
+Tài khoản và tin đăng cũ trong `localStorage` nằm riêng trên từng trình duyệt và không được nhập tự động. Mật khẩu cũ không thể chuyển an toàn sang Supabase Auth, vì vậy người dùng cần đăng ký lại. Script SQL thêm các tin mẫu ban đầu; tin do người dùng đã đăng trên từng máy cần được tạo lại sau khi tài khoản mới được đăng ký.
+
+Trạng thái đã đọc chỉ đồng bộ giữa thiết bị với người dùng đã đăng nhập. Khách chưa đăng nhập chỉ có trạng thái đã đọc trong phiên trang hiện tại.
 
 ## Cấu trúc mã nguồn
 
-JavaScript được chia theo chức năng trong thư mục `js/`:
-
-- `js/shared.js`: dữ liệu, cấu hình, tiện ích và lưu trữ dùng chung.
-- `js/auth.js`: đăng ký, đăng nhập và đăng xuất.
-- `js/images.js`: chọn/chụp ảnh, nén ảnh và xem trước ảnh.
+- `supabase/schema.sql`: schema, RLS, Storage, thông báo và Realtime.
+- `supabase-config.js`: Project URL và anon/public key.
+- `js/shared.js`: client Supabase, đọc/ghi dữ liệu, thống kê và Realtime.
+- `js/auth.js`: đăng ký, đăng nhập, khôi phục phiên và đăng xuất.
+- `js/images.js`: chọn/chụp, nén, tải lên và dọn ảnh.
 - `js/posts.js`: đăng/sửa tin, tìm kiếm/lọc, trang chi tiết và tin của tôi.
 - `js/stories.js`: widget tin mới nhất và trạng thái đã đọc.
 - `js/admin.js`: duyệt hoặc từ chối tin.
-- `app.js`: khởi tạo các chức năng và kết nối sự kiện giao diện.
+- `app.js`: khởi tạo và kết nối sự kiện giao diện.
 
-`index.html` nạp các tệp theo thứ tự phụ thuộc; hãy giữ nguyên các thẻ script này khi chỉnh sửa cấu trúc.
+## Bảo mật và triển khai
 
-Tạo tài khoản trên màn hình đăng nhập để gửi tin. Tin mới và thay đổi khi chỉnh sửa sẽ ở trạng thái chờ cho đến khi admin duyệt.
-Tài khoản admin demo cũng có thể gửi và quản lý tin như người dùng khác; tin admin đăng vẫn cần được duyệt trước khi công khai.
+RLS trong `supabase/schema.sql` là bắt buộc. Không tắt RLS và không chia sẻ `service_role` key. Ảnh nằm trong bucket public để người xem tin đã duyệt có thể tải ảnh; chỉ người dùng đăng nhập mới được tải ảnh lên và chỉ chủ sở hữu mới được xóa ảnh trong thư mục của họ. Chỉ đăng thông tin liên hệ được phép công khai.
 
-## Tài khoản admin demo
-
-- Email: `admin@truong.edu.vn`
-- Mật khẩu: `admin123`
-
-## Lưu ý triển khai
-
-Đây là bản demo frontend, không có API hoặc cơ sở dữ liệu máy chủ. Tin đăng, tài khoản, ảnh và trạng thái tin đã đọc của khách/người dùng lưu trong localStorage của trình duyệt hiện tại; trạng thái đọc được phân tách theo tài khoản, còn phiên đăng nhập lưu trong sessionStorage. Dữ liệu không đồng bộ giữa thiết bị hoặc trình duyệt. Ảnh được thu nhỏ tối đa còn 1200 px cạnh dài và chuyển sang JPEG; tổng dữ liệu ảnh một tin giới hạn khoảng 1,8 MB để tránh vượt dung lượng trình duyệt. Chụp ảnh trực tiếp tùy thuộc vào trình duyệt và thiết bị; khi triển khai qua website, cần dùng HTTPS để camera hoạt động đáng tin cậy.
-
-Mật khẩu demo lưu cục bộ và **không an toàn cho dữ liệu thật**. Tài khoản admin demo được ghi trong mã nguồn và không được dùng cho trường học thật. Người dùng khác trên thiết bị có thể xem hoặc chỉnh sửa dữ liệu; không có đồng bộ giữa thiết bị, phân quyền an toàn hay máy chủ xác thực.
-
-Trước khi triển khai thật, cần thay phần lưu trữ/đăng nhập bằng backend có xác thực, phân quyền admin, kiểm tra và giới hạn ảnh phía máy chủ, chính sách bảo vệ thông tin liên hệ, cùng quy trình xóa dữ liệu. Chỉ đăng thông tin liên hệ được phép công khai.
+Supabase Auth tự quản lý token phiên trong trình duyệt để giữ trạng thái đăng nhập; mật khẩu, hồ sơ và dữ liệu Lostedu không được lưu bằng mã ứng dụng trong `localStorage`.

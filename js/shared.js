@@ -1,12 +1,6 @@
 (() => {
   "use strict";
 
-  const DATA_KEY = "tim-do-that-lac-data-v1";
-  const USERS_KEY = "tim-do-that-lac-users-v1";
-  const SESSION_KEY = "tim-do-that-lac-session-v1";
-  const READS_KEY = "lostedu-post-reads-v1";
-  const ADMIN_EMAIL = "admin@truong.edu.vn";
-  const ADMIN_PASSWORD = "admin123";
   const MAX_LISTING_IMAGES = 3;
   const MAX_IMAGE_FILE_SIZE = 8 * 1024 * 1024;
   const MAX_IMAGE_DATA_SIZE = 700000;
@@ -22,16 +16,6 @@
     { id: "clothing-accessories", label: "Quần áo/Phụ kiện" },
     { id: "other", label: "Khác" }
   ];
-  const sampleListings = [
-    { id: "sample-1", type: "lost", title: "Ví vải màu xanh lá", categoryId: "wallet-money", category: "Ví/Tiền", location: "Thư viện", date: "2026-11-25", description: "Mình làm rơi ví vải xanh lá, bên trong có thẻ xe buýt và một tấm ảnh nhỏ. Có thể rơi ở khu bàn đọc tầng 2. Nếu bạn nhặt được, nhắn mình với nhé!", contact: "linh.nguyen@sv.truong.edu.vn", owner: "Linh Nguyễn", emoji: "👛", image: "", status: "approved", createdAt: "2026-11-25T09:30:00.000Z" },
-    { id: "sample-2", type: "found", title: "Bình nước giữ nhiệt", categoryId: "other", category: "Khác", location: "Sân trường", date: "2026-11-25", description: "Nhặt được bình nước màu kem gần ghế đá dưới cây phượng sau giờ thể dục. Mình đang giữ ở phòng Đoàn, bạn nào mất hãy mô tả thêm đặc điểm để nhận lại nha.", contact: "doantruong@truong.edu.vn", owner: "Minh Anh", emoji: "🧴", image: "", status: "approved", createdAt: "2026-11-25T08:15:00.000Z" },
-    { id: "sample-3", type: "lost", title: "Tai nghe không dây màu trắng", categoryId: "electronics", category: "Điện thoại/Thiết bị", location: "Căn tin", date: "2026-11-24", description: "Mình để quên hộp tai nghe màu trắng ở căn tin vào giờ trưa. Hộp có dán một sticker hình quả dâu ở mặt sau. Ai thấy cho mình xin tin nhé.", contact: "thao.pham@sv.truong.edu.vn", owner: "Thảo Phạm", emoji: "🎧", image: "", status: "approved", createdAt: "2026-11-24T11:40:00.000Z" },
-    { id: "sample-4", type: "found", title: "Thẻ sinh viên", categoryId: "student-card", category: "Thẻ SV/CCCD", location: "Nhà xe", date: "2026-11-24", description: "Nhặt được một thẻ sinh viên ở khu nhà xe B. Mình đã gửi bảo vệ nhà xe. Bạn nào bị mất có thể liên hệ và mô tả đúng thông tin trên thẻ để nhận lại.", contact: "Bảo vệ nhà xe B", owner: "Bảo vệ nhà xe", emoji: "💳", image: "", status: "approved", createdAt: "2026-11-24T07:20:00.000Z" },
-    { id: "sample-5", type: "lost", title: "Sổ tay bìa nâu", categoryId: "books-supplies", category: "Sách vở/Dụng cụ", location: "Phòng học", date: "2026-11-23", description: "Sổ tay bìa da màu nâu, có ghi tên Mai ở trang đầu. Mình có thể đã để quên ở phòng học A203. Ai nhặt được cho mình xin lại, cảm ơn nhiều!", contact: "mai.vo@sv.truong.edu.vn", owner: "Mai Võ", emoji: "📔", image: "", status: "approved", createdAt: "2026-11-23T14:10:00.000Z" },
-    { id: "sample-6", type: "found", title: "Ô gấp màu vàng", categoryId: "other", category: "Khác", location: "Hành lang", date: "2026-11-23", description: "Mình nhặt được một chiếc ô gấp màu vàng ở hành lang khu A sau cơn mưa. Hiện đang để ở quầy trực văn phòng khoa.", contact: "vanphongkhoa@truong.edu.vn", owner: "Văn phòng khoa", emoji: "☂️", image: "", status: "approved", createdAt: "2026-11-23T10:05:00.000Z" },
-    { id: "sample-7", type: "found", title: "Chùm chìa khóa nhỏ", categoryId: "keys", category: "Chìa khóa", location: "Thư viện", date: "2026-11-26", description: "Chùm chìa khóa có móc khóa hình ngôi sao, nhặt gần quầy mượn sách. Nhắn mình để xác nhận nhé.", contact: "thu.tran@sv.truong.edu.vn", owner: "Thu Trần", emoji: "🔑", image: "", status: "approved", createdAt: "2026-11-26T03:24:00.000Z" }
-  ];
-
   const $ = (selector, root = document) => root.querySelector(selector);
   const scrollToSection = (selector) => {
     const target = $(selector);
@@ -56,10 +40,10 @@
     const date = new Date(`${value}T12:00:00`);
     return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }).format(date);
   };
-  const makeId = () => `post-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const makeId = () => crypto.randomUUID();
   const listingImages = (item) => {
     const images = Array.isArray(item.images) ? item.images : item.image ? [item.image] : [];
-    return images.filter((image) => typeof image === "string" && image.startsWith("data:image/"));
+    return images.filter((image) => typeof image === "string" && /^https?:\/\//i.test(image));
   };
   const normalizeCategoryText = (value) => String(value || "")
     .toLocaleLowerCase("vi")
@@ -126,16 +110,21 @@
     return dateLabel(item.date);
   };
 
+  const config = window.LOSTEDU_SUPABASE_CONFIG || {};
+  const isPlaceholder = (value) => typeof value !== "string" || !value.trim() || value.includes("YOUR_");
+  const supabaseClient = window.supabase && !isPlaceholder(config.url) && !isPlaceholder(config.anonKey)
+    ? window.supabase.createClient(config.url, config.anonKey)
+    : null;
   const app = {
     constants: {
-      DATA_KEY, USERS_KEY, SESSION_KEY, READS_KEY, ADMIN_EMAIL, ADMIN_PASSWORD,
       MAX_LISTING_IMAGES, MAX_IMAGE_FILE_SIZE, MAX_IMAGE_DATA_SIZE, MAX_LISTING_IMAGE_DATA_SIZE,
-      locations, categories, sampleListings
+      locations, categories
     },
     helpers: { $, scrollToSection, escapeHTML, today, dateLabel, makeId, listingImages, categoryTone, migrateListingCategory, avatarTone, postTimestamp, postTimeLabel },
-    state: { listings: sampleListings, users: [] },
+    state: { listings: [], notifications: [] },
     currentUser: null,
-    features: {}
+    features: {},
+    supabase: supabaseClient
   };
 
   let toastTimer;
@@ -148,52 +137,209 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
   };
 
-  app.loadData = () => {
-    let needsSave = false;
-    try {
-      const saved = localStorage.getItem(DATA_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (!parsed || !Array.isArray(parsed.listings)) throw new TypeError("Dữ liệu tin đăng không hợp lệ");
-        app.state.listings = parsed.listings;
-      } else {
-        app.state.listings = sampleListings;
-        needsSave = true;
-      }
-      app.state.listings.forEach((item) => {
-        if (migrateListingCategory(item)) needsSave = true;
-      });
-      const savedUsers = localStorage.getItem(USERS_KEY);
-      if (savedUsers) {
-        const parsedUsers = JSON.parse(savedUsers);
-        if (!Array.isArray(parsedUsers)) throw new TypeError("Dữ liệu tài khoản không hợp lệ");
-        app.state.users = parsedUsers;
-      }
-      if (needsSave) app.saveData();
-    } catch (error) {
-      console.error("Không thể tải dữ liệu Lost & Found:", error);
-      app.showToast("Không thể đọc dữ liệu đã lưu. Kiểm tra bộ nhớ trình duyệt.");
-    }
-    try {
-      const session = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
-      if (session && (session.role === "admin" || app.state.users.some((user) => user.email === session.email))) app.currentUser = session;
-      else if (session) sessionStorage.removeItem(SESSION_KEY);
-    } catch (error) {
-      console.error("Không thể khôi phục phiên đăng nhập:", error);
-      sessionStorage.removeItem(SESSION_KEY);
-    }
+  app.requireSupabase = () => {
+    if (!window.supabase) throw new Error("Không tải được thư viện Supabase. Kiểm tra kết nối mạng rồi tải lại trang.");
+    if (!supabaseClient) throw new Error("Chưa cấu hình Supabase. Hãy điền Project URL và anon key trong supabase-config.js.");
+    return supabaseClient;
   };
 
-  app.saveData = () => {
-    try {
-      localStorage.setItem(DATA_KEY, JSON.stringify({ listings: app.state.listings }));
-      localStorage.setItem(USERS_KEY, JSON.stringify(app.state.users));
-    } catch (error) {
-      console.error("Không thể lưu dữ liệu Lost & Found:", error);
-      app.showToast("Không thể lưu dữ liệu. Có thể bộ nhớ trình duyệt đã đầy.");
-      return false;
+  app.listingFromRow = (row) => {
+    const item = {
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      categoryId: row.category_id,
+      category: row.category,
+      location: row.location,
+      date: row.lost_date,
+      description: row.description,
+      contact: row.contact,
+      owner: row.owner_name,
+      ownerEmail: app.currentUser && row.owner_id === app.currentUser.id ? app.currentUser.email : "",
+      ownerId: row.owner_id,
+      emoji: row.emoji,
+      images: Array.isArray(row.images) ? row.images : [],
+      image: Array.isArray(row.images) ? row.images[0] || "" : "",
+      status: row.status,
+      state: row.item_state,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at
+    };
+    migrateListingCategory(item);
+    return item;
+  };
+
+  app.loadData = async () => {
+    const client = app.requireSupabase();
+    const { data, error } = await client.from("listings").select("*").order("created_at", { ascending: false });
+    if (error) throw new Error(`Không thể tải bảng tin: ${error.message}`);
+    app.state.listings = data.map(app.listingFromRow);
+    return app.state.listings;
+  };
+
+  app.saveListing = async (item) => {
+    const client = app.requireSupabase();
+    if (!app.currentUser) throw new Error("Bạn cần đăng nhập trước khi lưu tin.");
+    const existing = app.state.listings.some((listing) => listing.id === item.id);
+    const row = {
+      type: item.type,
+      title: item.title,
+      category_id: item.categoryId,
+      category: item.category,
+      location: item.location,
+      lost_date: item.date,
+      description: item.description,
+      contact: item.contact,
+      owner_name: item.owner,
+      emoji: item.emoji,
+      images: item.images,
+      status: item.status,
+      item_state: item.state || "active",
+      owner_id: app.currentUser.id
+    };
+    const request = existing
+      ? client.from("listings").update(row).eq("id", item.id)
+      : client.from("listings").insert({ ...row, id: item.id });
+    const { data, error } = await request.select("*").single();
+    if (error) throw new Error(`Không thể lưu tin lên Supabase: ${error.message}`);
+    const saved = app.listingFromRow(data);
+    const index = app.state.listings.findIndex((listing) => listing.id === saved.id);
+    if (index < 0) app.state.listings.unshift(saved);
+    else app.state.listings[index] = saved;
+    return saved;
+  };
+
+  app.updateListingState = async (id, state) => {
+    const client = app.requireSupabase();
+    const { data, error } = await client.from("listings").update({ item_state: state }).eq("id", id).select("*").single();
+    if (error) throw new Error(`Không thể cập nhật trạng thái tin: ${error.message}`);
+    const updated = app.listingFromRow(data);
+    const index = app.state.listings.findIndex((item) => item.id === id);
+    if (index >= 0) app.state.listings[index] = updated;
+    return updated;
+  };
+
+  app.updateListingStatus = async (id, status) => {
+    const client = app.requireSupabase();
+    const { data, error } = await client.from("listings").update({ status }).eq("id", id).select("*").single();
+    if (error) throw new Error(`Không thể duyệt tin: ${error.message}`);
+    const updated = app.listingFromRow(data);
+    const index = app.state.listings.findIndex((item) => item.id === id);
+    if (index >= 0) app.state.listings[index] = updated;
+    return updated;
+  };
+
+  app.deleteListing = async (id) => {
+    const client = app.requireSupabase();
+    const { error } = await client.from("listings").delete().eq("id", id);
+    if (error) throw new Error(`Không thể từ chối tin: ${error.message}`);
+    app.state.listings = app.state.listings.filter((item) => item.id !== id);
+  };
+
+  app.loadReadIds = async () => {
+    const client = app.requireSupabase();
+    if (!app.currentUser) return [];
+    const { data, error } = await client.from("listing_reads").select("listing_id").eq("user_id", app.currentUser.id);
+    if (error) throw new Error(`Không thể tải trạng thái tin đã đọc: ${error.message}`);
+    return data.map((row) => row.listing_id);
+  };
+
+  app.saveReadIds = async (ids) => {
+    if (!app.currentUser || !ids.length) return;
+    const client = app.requireSupabase();
+    const rows = ids.map((listingId) => ({ user_id: app.currentUser.id, listing_id: listingId }));
+    const { error } = await client.from("listing_reads").upsert(rows, {
+      onConflict: "user_id,listing_id",
+      ignoreDuplicates: true
+    });
+    if (error) throw new Error(`Không thể đồng bộ tin đã đọc: ${error.message}`);
+  };
+
+  app.loadUnreadNotifications = async () => {
+    if (!app.currentUser) return [];
+    const client = app.requireSupabase();
+    const { data, error } = await client.from("notifications")
+      .select("id,title,message,created_at")
+      .is("read_at", null)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (error) throw new Error(`Không thể tải thông báo: ${error.message}`);
+    app.state.notifications = data;
+    return data;
+  };
+
+  app.markNotificationsRead = async (ids) => {
+    if (!app.currentUser || !ids.length) return;
+    const client = app.requireSupabase();
+    const { error } = await client.from("notifications").update({ read_at: new Date().toISOString() }).in("id", ids);
+    if (error) throw new Error(`Không thể cập nhật trạng thái thông báo: ${error.message}`);
+  };
+
+  app.showUnreadNotifications = async () => {
+    const notifications = await app.loadUnreadNotifications();
+    if (!notifications.length) return;
+    const newest = notifications[0];
+    const remaining = notifications.length - 1;
+    app.showToast(`${remaining ? `${remaining + 1} thông báo chưa đọc. ` : ""}${newest.title}: ${newest.message}`);
+    await app.markNotificationsRead([newest.id]);
+    app.state.notifications = notifications.slice(1);
+  };
+
+  let liveChannel = null;
+  app.stopRealtime = async () => {
+    if (!liveChannel || !supabaseClient) return;
+    await supabaseClient.removeChannel(liveChannel);
+    liveChannel = null;
+  };
+
+  app.subscribeRealtime = async () => {
+    const client = app.requireSupabase();
+    await app.stopRealtime();
+    liveChannel = client.channel(`lostedu-live-${app.currentUser ? app.currentUser.id : "public"}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "listings" }, async () => {
+        try {
+          await app.loadData();
+          app.features.posts.populateLocations();
+          app.features.posts.renderListings();
+          if (location.hash === "#admin") app.features.admin.showAdmin();
+          else if (location.hash === "#my-posts") app.features.posts.showMyPosts();
+          else if (location.hash.startsWith("#detail/")) app.features.posts.route();
+        } catch (error) {
+          app.reportRemoteError(error);
+        }
+      });
+    if (app.currentUser) {
+      liveChannel
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "listing_reads",
+          filter: `user_id=eq.${app.currentUser.id}`
+        }, (payload) => app.features.stories.applyRemoteRead(payload.new.listing_id))
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "notifications",
+          filter: `user_id=eq.${app.currentUser.id}`
+        }, async (payload) => {
+          app.showToast(`${payload.new.title}: ${payload.new.message}`);
+          try {
+            await app.markNotificationsRead([payload.new.id]);
+          } catch (error) {
+            app.reportRemoteError(error);
+          }
+        });
     }
-    return true;
+    liveChannel.subscribe((status, error) => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        app.reportRemoteError(error || new Error(`Kết nối cập nhật trực tiếp bị gián đoạn (${status}).`));
+      }
+    });
+  };
+
+  app.reportRemoteError = (error) => {
+    console.error("Lỗi đồng bộ Lostedu:", error);
+    app.showToast(error.message || "Không thể đồng bộ dữ liệu với Supabase.");
   };
 
   app.updateStats = () => {

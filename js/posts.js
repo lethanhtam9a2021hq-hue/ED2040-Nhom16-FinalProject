@@ -75,7 +75,7 @@
     }
     app.features.images.reset(existing ? listingImages(existing) : []);
     const editing = Boolean(existing);
-    openModal(`<div class="eyebrow">CHIA SẺ VỚI CỘNG ĐỒNG</div><h2 class="modal-heading">${editing ? "Chỉnh sửa tin đăng" : "Đăng tin thất lạc"}</h2><p class="modal-copy">${editing ? "Tin đã sửa sẽ cần admin duyệt lại trước khi hiển thị." : "Tin đăng sẽ được admin duyệt trước khi xuất hiện công khai."}</p><form id="listing-form" data-edit-id="${editing ? escapeHTML(existing.id) : ""}" novalidate><div class="form-grid"><label class="form-field">Loại tin<select name="type" required><option value="lost">Mình làm mất đồ</option><option value="found">Mình nhặt được đồ</option></select></label><label class="form-field">Danh mục<select name="category" required>${categories.map(({ id, label }) => `<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join("")}</select></label><label class="form-field full-field">Tên món đồ<input name="title" required maxlength="80" placeholder="Ví dụ: Bình nước màu xanh"></label><label class="form-field">Địa điểm<select name="location" required>${locations.map((place) => `<option>${escapeHTML(place)}</option>`).join("")}</select></label><label class="form-field">Ngày mất / nhặt<input name="date" type="date" max="${today()}" value="${today()}" required></label><label class="form-field full-field">Mô tả<span class="form-hint">Mô tả đặc điểm để xác nhận món đồ. Tránh đăng thông tin nhạy cảm.</span><textarea name="description" required maxlength="500" placeholder="Màu sắc, đặc điểm nhận dạng, thời gian..."></textarea></label><label class="form-field full-field">Thông tin liên hệ<input name="contact" required maxlength="120" placeholder="Email trường học hoặc nơi có thể nhận đồ"><span class="form-hint">Thông tin này hiển thị công khai trong tin đăng.</span></label><div class="form-field full-field image-upload-field"><div class="image-upload-heading"><span>Ảnh món đồ <small>(tối đa 3 ảnh)</small></span><span id="image-count">0/3 ảnh</span></div><div class="image-upload-actions"><button class="button button-outline" type="button" data-pick-image="library">Chọn từ thư viện</button><button class="button button-outline" type="button" data-pick-image="camera">Chụp bằng camera</button><input id="library-image-input" type="file" accept="image/*" multiple hidden><input id="camera-image-input" type="file" accept="image/*" capture="environment" multiple hidden></div><span class="form-hint">Mỗi ảnh tối đa 8 MB; ảnh được nén trước khi lưu trên thiết bị này.</span><div class="image-preview-grid" id="image-preview-grid"></div></div></div><div class="form-error" id="form-error" role="alert"></div><div class="modal-actions"><button class="button button-outline" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit">${editing ? "Lưu thay đổi" : "Gửi tin chờ duyệt"} <span>→</span></button></div></form>`);
+    openModal(`<div class="eyebrow">CHIA SẺ VỚI CỘNG ĐỒNG</div><h2 class="modal-heading">${editing ? "Chỉnh sửa tin đăng" : "Đăng tin thất lạc"}</h2><p class="modal-copy">${editing ? "Tin đã sửa sẽ cần admin duyệt lại trước khi hiển thị." : "Tin đăng sẽ được admin duyệt trước khi xuất hiện công khai."}</p><form id="listing-form" data-edit-id="${editing ? escapeHTML(existing.id) : ""}" novalidate><div class="form-grid"><label class="form-field">Loại tin<select name="type" required><option value="lost">Mình làm mất đồ</option><option value="found">Mình nhặt được đồ</option></select></label><label class="form-field">Danh mục<select name="category" required>${categories.map(({ id, label }) => `<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join("")}</select></label><label class="form-field full-field">Tên món đồ<input name="title" required maxlength="80" placeholder="Ví dụ: Bình nước màu xanh"></label><label class="form-field">Địa điểm<select name="location" required>${locations.map((place) => `<option>${escapeHTML(place)}</option>`).join("")}</select></label><label class="form-field">Ngày mất / nhặt<input name="date" type="date" max="${today()}" value="${today()}" required></label><label class="form-field full-field">Mô tả<span class="form-hint">Mô tả đặc điểm để xác nhận món đồ. Tránh đăng thông tin nhạy cảm.</span><textarea name="description" required maxlength="500" placeholder="Màu sắc, đặc điểm nhận dạng, thời gian..."></textarea></label><label class="form-field full-field">Thông tin liên hệ<input name="contact" required maxlength="120" placeholder="Email trường học hoặc nơi có thể nhận đồ"><span class="form-hint">Thông tin này hiển thị công khai trong tin đăng.</span></label><div class="form-field full-field image-upload-field"><div class="image-upload-heading"><span>Ảnh món đồ <small>(tối đa 3 ảnh)</small></span><span id="image-count">0/3 ảnh</span></div><div class="image-upload-actions"><button class="button button-outline" type="button" data-pick-image="library">Chọn từ thư viện</button><button class="button button-outline" type="button" data-pick-image="camera">Chụp bằng camera</button><input id="library-image-input" type="file" accept="image/*" multiple hidden><input id="camera-image-input" type="file" accept="image/*" capture="environment" multiple hidden></div><span class="form-hint">Ảnh được nén trước khi tải lên Supabase Storage; mỗi ảnh tối đa 8 MB.</span><div class="image-preview-grid" id="image-preview-grid"></div></div></div><div class="form-error" id="form-error" role="alert"></div><div class="modal-actions"><button class="button button-outline" type="button" data-close-modal>Hủy</button><button class="button button-primary" type="submit">${editing ? "Lưu thay đổi" : "Gửi tin chờ duyệt"} <span>→</span></button></div></form>`);
     const imageHint = $(".image-upload-field .form-hint");
     imageHint.textContent = "Bắt buộc đính kèm ít nhất 1 ảnh chụp hoặc chọn từ thư viện. Tối đa 3 ảnh, mỗi ảnh không quá 8 MB.";
     if (existing) {
@@ -91,7 +91,7 @@
     app.features.images.renderImagePreviews();
   }
 
-  function handleListingSubmit(event) {
+  async function handleListingSubmit(event) {
     event.preventDefault();
     const form = $("#listing-form");
     if (!form.reportValidity()) return;
@@ -132,24 +132,48 @@
       owner: app.currentUser.name,
       ownerEmail: app.currentUser.email,
       emoji: formData.get("type") === "lost" ? "🔎" : "📦",
-      images,
-      image: images[0] || "",
+      images: previous ? listingImages(previous) : [],
+      image: previous ? listingImages(previous)[0] || "" : "",
       status: "pending",
       createdAt: previous ? previous.createdAt : new Date().toISOString(),
       updatedAt: previous ? new Date().toISOString() : undefined
     };
     const submit = form.querySelector('[type="submit"]');
     submit.disabled = true;
-    if (previous) app.state.listings[existingIndex] = item;
-    else app.state.listings.unshift(item);
-    if (!app.saveData()) {
-      if (previous) app.state.listings[existingIndex] = previous;
-      else app.state.listings = app.state.listings.filter((listing) => listing.id !== item.id);
-      $("#form-error").textContent = "Không thể lưu tin. Hãy giảm dung lượng ảnh rồi thử lại.";
+    $("#form-error").textContent = "";
+    let uploadedImages = [];
+    try {
+      const upload = await app.features.images.uploadSelectedImages(app.currentUser.id, item.id);
+      uploadedImages = upload.uploadedUrls;
+      item.images = upload.urls;
+      item.image = upload.urls[0] || "";
+      await app.saveListing(item);
+    } catch (error) {
+      if (uploadedImages.length) {
+        try {
+          await app.features.images.removeStoredImages(uploadedImages, app.currentUser.id);
+        } catch (cleanupError) {
+          console.error("Không thể dọn ảnh của tin chưa lưu:", cleanupError);
+          $("#form-error").textContent = `${error.message} Không thể dọn ảnh đã tải lên: ${cleanupError.message}`;
+          submit.disabled = false;
+          return;
+        }
+      }
+      console.error("Không thể lưu tin Lostedu:", error);
+      $("#form-error").textContent = error.message || "Không thể lưu tin. Vui lòng thử lại.";
       submit.disabled = false;
       return;
     }
+    if (previous) {
+      const removedImages = listingImages(previous).filter((image) => !item.images.includes(image));
+      try {
+        await app.features.images.removeStoredImages(removedImages, app.currentUser.id);
+      } catch (error) {
+        app.reportRemoteError(error);
+      }
+    }
     closeModal();
+    populateLocations();
     renderListings();
     if (location.hash === "#my-posts" || previous) {
       location.hash = "#my-posts";
@@ -215,14 +239,16 @@
     renderListings();
   }
 
-  function markFound(id) {
+  async function markFound(id) {
     const item = app.state.listings.find((listing) => listing.id === id);
     if (!item || !app.currentUser || item.ownerEmail !== app.currentUser.email) return;
-    item.state = "found";
-    if (app.saveData()) {
+    try {
+      await app.updateListingState(id, "found");
       renderListings();
       showDetail(item.id);
       app.showToast("Tuyệt vời! Tin đã được đánh dấu tìm thấy.");
+    } catch (error) {
+      app.reportRemoteError(error);
     }
   }
 

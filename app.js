@@ -5,6 +5,7 @@
   const { $, scrollToSection } = app.helpers;
   const { auth, images, posts, stories, admin } = app.features;
   let scrollNavigationTimer;
+  let dataLoaded = false;
 
   function closeAccountMenu() {
     $("#account-dropdown").hidden = true;
@@ -274,18 +275,45 @@
     if (event.target === $("#modal-backdrop")) posts.closeModal();
   });
   window.addEventListener("hashchange", () => {
+    if (!dataLoaded) return;
     posts.route();
     updateActiveNavigation();
   });
   window.addEventListener("resize", updateActiveNavigation);
   window.addEventListener("scroll", scheduleScrollNavigationSync, { passive: true });
 
-  app.loadData();
-  auth.updateAccountUI();
-  posts.populateLocations();
-  posts.renderListings();
-  posts.route();
   updateActiveNavigation();
   if (document.fonts?.ready) document.fonts.ready.then(updateActiveNavigation);
   animateHeroStats();
+
+  async function initializeApp() {
+    try {
+      await auth.restoreSession();
+      await app.loadData();
+      await stories.loadReadState();
+      auth.updateAccountUI();
+      posts.populateLocations();
+      posts.renderListings();
+      posts.route();
+      updateActiveNavigation();
+      dataLoaded = true;
+      await app.subscribeRealtime();
+      if (app.currentUser) {
+        try {
+          await app.showUnreadNotifications();
+        } catch (error) {
+          app.reportRemoteError(error);
+        }
+      }
+    } catch (error) {
+      app.reportRemoteError(error);
+      $("#results-count").textContent = "Chưa thể kết nối bảng tin";
+      $("#empty-title").textContent = "Không thể tải dữ liệu Lostedu";
+      $("#empty-copy").textContent = error.message || "Kiểm tra cấu hình Supabase và tải lại trang.";
+      $("#empty-feed").hidden = false;
+      $("#listing-grid").hidden = true;
+    }
+  }
+
+  initializeApp();
 })();
