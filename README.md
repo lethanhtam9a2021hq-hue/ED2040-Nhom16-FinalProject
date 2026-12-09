@@ -34,9 +34,9 @@ Website Lost & Found tĩnh cho trường học. Giao diện được host trên 
 - Đăng ký/đăng nhập bằng Supabase Auth; hồ sơ và quyền admin lưu trong `profiles`.
 - Đăng tin mất/nhặt được có tối đa 3 ảnh. Ảnh được nén trên trình duyệt rồi tải lên Supabase Storage.
 - Tìm kiếm và lọc theo loại tin, địa điểm, danh mục; xem chi tiết và liên hệ.
-- Chủ tin đánh dấu đã tìm thấy; admin duyệt hoặc từ chối tin.
+- Chủ tin có thể chuyển tin đã duyệt giữa `approved` và `resolved`; admin duyệt, từ chối, ẩn hoặc xóa tin.
 - Tin mới, trạng thái duyệt, thông báo và trạng thái đã đọc đồng bộ qua Supabase; Realtime cập nhật bảng tin giữa các phiên đang mở.
-- RLS giới hạn tin chờ duyệt theo chủ sở hữu và chỉ cho admin duyệt/xóa tin.
+- RLS chỉ cho chủ sở hữu sửa tin của mình; trigger chỉ cho phép chủ tin đổi trạng thái `approved` ↔ `resolved`, còn duyệt, từ chối, ẩn và xóa chỉ dành cho admin.
 
 ## Dữ liệu cũ
 

@@ -22,11 +22,16 @@ create table if not exists public.listings (
   owner_name text not null,
   emoji text not null default '📦',
   images jsonb not null default '[]'::jsonb check (jsonb_typeof(images) = 'array'),
-  status text not null default 'pending' check (status in ('pending', 'approved')),
+  status text not null default 'pending' check (status in ('pending', 'approved', 'resolved', 'rejected', 'hidden')),
   item_state text not null default 'active' check (item_state in ('active', 'found')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.listings drop constraint if exists listings_status_check;
+alter table public.listings
+  add constraint listings_status_check
+  check (status in ('pending', 'approved', 'resolved', 'rejected', 'hidden'));
 
 create index if not exists listings_status_created_at_idx on public.listings(status, created_at desc);
 create index if not exists listings_owner_created_at_idx on public.listings(owner_id, created_at desc);
@@ -115,12 +120,31 @@ begin
     if new.owner_id is distinct from old.owner_id then
       raise exception 'Listing owner cannot be changed';
     end if;
-    if new.status = 'approved' then
-      raise exception 'Only an admin can approve a listing';
+    if new.status is distinct from old.status then
+      if old.owner_id is distinct from (select auth.uid())
+        or not (
+          (old.status = 'approved' and new.status = 'resolved')
+          or (old.status = 'resolved' and new.status = 'approved')
+        ) then
+        raise exception 'Only an admin can change a listing moderation status';
+      end if;
+    elsif old.status = 'approved' and old.item_state <> 'found' and new.item_state = 'found' then
+      new.status = 'resolved';
+    elsif old.status = 'resolved' and old.item_state = 'found' and new.item_state = 'active' then
+      new.status = 'approved';
+    elsif old.status <> 'approved' and old.status <> 'resolved'
+      and new.item_state is distinct from old.item_state then
+      raise exception 'Only approved listings can change item state';
     end if;
-    if old.item_state = 'found' and new.item_state <> 'found' then
-      raise exception 'A completed listing cannot be reopened';
+    if new.status = 'resolved' then
+      new.item_state = 'found';
+    elsif old.status = 'resolved' and new.status = 'approved' then
+      new.item_state = 'active';
     end if;
+  elsif new.status = 'resolved' then
+    new.item_state = 'found';
+  elsif old.status = 'resolved' and new.status = 'approved' then
+    new.item_state = 'active';
   end if;
   new.updated_at = now();
   return new;
@@ -159,18 +183,38 @@ security definer
 set search_path = public
 as $$
 begin
-  if old.status = 'pending' and old.owner_id is not null and public.is_admin() then
+  if old.status = 'pending' and new.status = 'rejected' and old.owner_id is not null then
     insert into public.notifications (user_id, listing_id, kind, title, message)
     values (old.owner_id, old.id, 'rejected', 'Tin đăng chưa được duyệt', 'Tin "' || old.title || '" đã bị từ chối.');
   end if;
-  return old;
+  return new;
 end;
 $$;
 
 drop trigger if exists listings_notify_rejected on public.listings;
 create trigger listings_notify_rejected
-before delete on public.listings
+after update of status on public.listings
 for each row execute function public.notify_listing_rejected();
+
+create or replace function public.notify_listing_deleted()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if old.owner_id is not null and public.is_admin() then
+    insert into public.notifications (user_id, listing_id, kind, title, message)
+    values (old.owner_id, old.id, 'rejected', 'Tin đăng đã bị xóa', 'Tin "' || old.title || '" đã bị xóa bởi quản trị viên.');
+  end if;
+  return old;
+end;
+$$;
+
+drop trigger if exists listings_notify_deleted on public.listings;
+create trigger listings_notify_deleted
+before delete on public.listings
+for each row execute function public.notify_listing_deleted();
 
 alter table public.profiles enable row level security;
 alter table public.listings enable row level security;
@@ -184,7 +228,7 @@ for select to authenticated using (id = (select auth.uid()));
 drop policy if exists listings_read_public_or_related on public.listings;
 create policy listings_read_public_or_related on public.listings
 for select to anon, authenticated
-using (status = 'approved' or owner_id = (select auth.uid()) or public.is_admin());
+using (status in ('approved', 'resolved') or owner_id = (select auth.uid()) or public.is_admin());
 
 drop policy if exists listings_insert_as_pending_owner on public.listings;
 create policy listings_insert_as_pending_owner on public.listings
@@ -198,9 +242,10 @@ using (owner_id = (select auth.uid()) or public.is_admin())
 with check (owner_id = (select auth.uid()) or public.is_admin());
 
 drop policy if exists listings_delete_owner_or_admin on public.listings;
-create policy listings_delete_owner_or_admin on public.listings
+drop policy if exists listings_delete_admin_only on public.listings;
+create policy listings_delete_admin_only on public.listings
 for delete to authenticated
-using (owner_id = (select auth.uid()) or public.is_admin());
+using (public.is_admin());
 
 drop policy if exists listing_reads_read_own on public.listing_reads;
 create policy listing_reads_read_own on public.listing_reads
@@ -212,7 +257,7 @@ for insert to authenticated with check (
   user_id = (select auth.uid())
   and exists (
     select 1 from public.listings
-    where id = listing_id and status = 'approved'
+    where id = listing_id and status in ('approved', 'resolved')
   )
 );
 

@@ -29,7 +29,7 @@
 
   function publicPostsNewestFirst() {
     return app.state.listings
-      .filter((item) => item.status === "approved")
+      .filter(app.helpers.isPublicListing)
       .slice()
       .sort((a, b) => postTimestamp(b) - postTimestamp(a));
   }
@@ -42,7 +42,7 @@
   }
 
   function markPostsRead(posts) {
-    const readablePosts = posts.filter((item) => item.status === "approved"
+    const readablePosts = posts.filter((item) => app.helpers.isPublicListing(item)
       && !(app.currentUser && item.ownerEmail === app.currentUser.email)
       && !readPostIds.has(item.id));
     if (!readablePosts.length) return true;

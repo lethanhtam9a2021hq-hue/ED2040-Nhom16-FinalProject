@@ -37,7 +37,7 @@
     if (!item) return;
     try {
       if (approved) await app.updateListingStatus(id, "approved");
-      else await app.deleteListing(id);
+      else await app.updateListingStatus(id, "rejected");
       app.features.posts.renderListings();
       showAdmin();
       app.showToast(approved ? "Tin đã được duyệt và hiển thị trên bảng tin." : "Tin đã bị từ chối.");

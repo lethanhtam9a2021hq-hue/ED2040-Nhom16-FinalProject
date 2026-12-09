@@ -120,7 +120,11 @@
       MAX_LISTING_IMAGES, MAX_IMAGE_FILE_SIZE, MAX_IMAGE_DATA_SIZE, MAX_LISTING_IMAGE_DATA_SIZE,
       locations, categories
     },
-    helpers: { $, scrollToSection, escapeHTML, today, dateLabel, makeId, listingImages, categoryTone, migrateListingCategory, avatarTone, postTimestamp, postTimeLabel },
+    helpers: {
+      $, scrollToSection, escapeHTML, today, dateLabel, makeId, listingImages,
+      categoryTone, migrateListingCategory, avatarTone, postTimestamp, postTimeLabel,
+      isPublicListing: (item) => item.status === "approved" || item.status === "resolved"
+    },
     state: { listings: [], notifications: [] },
     currentUser: null,
     features: {},
@@ -144,6 +148,7 @@
   };
 
   app.listingFromRow = (row) => {
+    const status = row.status === "approved" && row.item_state === "found" ? "resolved" : row.status;
     const item = {
       id: row.id,
       type: row.type,
@@ -160,8 +165,8 @@
       emoji: row.emoji,
       images: Array.isArray(row.images) ? row.images : [],
       image: Array.isArray(row.images) ? row.images[0] || "" : "",
-      status: row.status,
-      state: row.item_state,
+      status,
+      state: status === "resolved" || row.item_state === "found" ? "found" : "active",
       createdAt: row.created_at,
       updatedAt: row.updated_at
     };
@@ -211,7 +216,12 @@
 
   app.updateListingState = async (id, state) => {
     const client = app.requireSupabase();
-    const { data, error } = await client.from("listings").update({ item_state: state }).eq("id", id).select("*").single();
+    const status = state === "found" ? "resolved" : "approved";
+    const { data, error } = await client.from("listings")
+      .update({ status, item_state: state })
+      .eq("id", id)
+      .select("*")
+      .single();
     if (error) throw new Error(`Không thể cập nhật trạng thái tin: ${error.message}`);
     const updated = app.listingFromRow(data);
     const index = app.state.listings.findIndex((item) => item.id === id);
@@ -221,7 +231,9 @@
 
   app.updateListingStatus = async (id, status) => {
     const client = app.requireSupabase();
-    const { data, error } = await client.from("listings").update({ status }).eq("id", id).select("*").single();
+    const itemState = status === "resolved" ? "found" : status === "approved" ? "active" : undefined;
+    const updates = itemState ? { status, item_state: itemState } : { status };
+    const { data, error } = await client.from("listings").update(updates).eq("id", id).select("*").single();
     if (error) throw new Error(`Không thể duyệt tin: ${error.message}`);
     const updated = app.listingFromRow(data);
     const index = app.state.listings.findIndex((item) => item.id === id);
@@ -232,7 +244,7 @@
   app.deleteListing = async (id) => {
     const client = app.requireSupabase();
     const { error } = await client.from("listings").delete().eq("id", id);
-    if (error) throw new Error(`Không thể từ chối tin: ${error.message}`);
+    if (error) throw new Error(`Không thể xóa tin: ${error.message}`);
     app.state.listings = app.state.listings.filter((item) => item.id !== id);
   };
 
@@ -343,12 +355,12 @@
   };
 
   app.updateStats = () => {
-    const approved = app.state.listings.filter((item) => item.status === "approved");
-    const open = approved.filter((item) => item.state !== "found");
-    const returned = approved.filter((item) => item.state === "found");
+    const published = app.state.listings.filter(app.helpers.isPublicListing);
+    const open = published.filter((item) => item.status === "approved");
+    const returned = published.filter((item) => item.status === "resolved");
     $("#stat-open").textContent = open.length;
     $("#stat-returned").textContent = returned.length;
-    $("#stat-members").textContent = new Set(approved.map((item) => item.owner)).size;
+    $("#stat-members").textContent = new Set(published.map((item) => item.owner)).size;
     $("#hero-total").textContent = open.length;
     const pendingCount = app.state.listings.filter((item) => item.status === "pending").length;
     const pendingBadge = $("#pending-count");
