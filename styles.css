@@ -958,6 +958,14 @@ footer{border-color:#ececf1;color:#758196;background:#fff}
 .hero-copy .quick-stats>div:nth-child(1) .stat-icon{color:#975d79;background:#f4cfe0}
 .hero-copy .quick-stats>div:nth-child(2) .stat-icon{color:#547c9c;background:#b6d9f4}
 .hero-copy .quick-stats>div:nth-child(3) .stat-icon{color:#397966;background:#b5ead9}
+.my-post-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px;color:inherit;font-size:inherit;letter-spacing:normal}
+.my-post-status{display:inline-flex;align-items:center;min-height:22px;padding:4px 9px;border:1px solid transparent;border-radius:999px;font-size:9px;font-weight:700;line-height:1.2;letter-spacing:.2px}
+.my-post-status.pending{color:#805600;background:#fff2c9;border-color:#f0d98a}
+.my-post-status.approved{color:#23623e;background:#e2f4e8;border-color:#b9dfc5}
+.my-post-status.rejected{color:#a33434;background:#fde7e7;border-color:#f2c2c2}
+.my-post-status.resolved{color:#275d94;background:#e4efff;border-color:#bfd5f4}
+.my-post-status.hidden,.my-post-status.unknown{color:#596579;background:#edf0f5;border-color:#d6dce6}
+.my-post-date{color:#758196;font-size:9px;font-weight:500;letter-spacing:normal}
 .hero-buttons .button-primary{background:linear-gradient(100deg,#c47e9e,#729bb9);box-shadow:0 8px 20px #815d792e}
 .hero-buttons .button-primary:hover{background:linear-gradient(100deg,#b66f90,#638cac)}
 .section-heading{border-left-color:#c47e9e;box-shadow:0 5px 16px #55526b0b}

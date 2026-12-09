@@ -235,9 +235,15 @@
     view.innerHTML = `<a class="detail-back" href="#home">← Quay lại bảng tin</a><div class="eyebrow">KHÔNG GIAN CỦA BẠN</div><h1>Tin đăng của tôi</h1><p>Quản lý và chỉnh sửa các tin bạn đã đăng.</p><div class="my-posts-list">${items.length ? items.map((item) => {
       const images = listingImages(item);
       const thumb = images.length ? `<img src="${escapeHTML(images[0])}" alt="">` : `<span>${escapeHTML(item.emoji || "📦")}</span>`;
-      const statusLabels = { pending: "ĐANG CHỜ DUYỆT", rejected: "ĐÃ TỪ CHỐI", hidden: "ĐÃ ẨN" };
-      const status = statusLabels[item.status] || (item.status === "resolved" ? "ĐÃ TÌM THẤY" : "ĐANG HIỂN THỊ");
-      return `<article class="my-post-row"><div class="my-post-thumb">${thumb}</div><div class="my-post-copy"><div class="my-post-meta">${status} · ${dateLabel(item.date)}</div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.location)} · ${images.length} ảnh</p></div><div class="my-post-actions">${isPublicListing(item) ? `<a class="button button-outline" href="#detail/${encodeURIComponent(item.id)}">Xem tin</a>` : ""}<button class="button button-primary" type="button" data-edit-listing="${escapeHTML(item.id)}">Sửa tin</button></div></article>`;
+      const statusOptions = {
+        pending: { label: "Chờ duyệt", className: "pending" },
+        approved: { label: "Đã duyệt", className: "approved" },
+        rejected: { label: "Bị từ chối", className: "rejected" },
+        resolved: { label: "Đã tìm thấy", className: "resolved" },
+        hidden: { label: "Đã ẩn", className: "hidden" }
+      };
+      const status = statusOptions[item.status] || { label: "Không xác định", className: "unknown" };
+      return `<article class="my-post-row"><div class="my-post-thumb">${thumb}</div><div class="my-post-copy"><div class="my-post-meta"><span class="my-post-status ${status.className}">${status.label}</span><span class="my-post-date">${dateLabel(item.date)}</span></div><h2>${escapeHTML(item.title)}</h2><p>${escapeHTML(item.location)} · ${images.length} ảnh</p></div><div class="my-post-actions">${item.status === "approved" ? `<a class="button button-outline" href="#detail/${encodeURIComponent(item.id)}">Xem tin</a>` : ""}<button class="button button-primary" type="button" data-edit-listing="${escapeHTML(item.id)}">Sửa tin</button></div></article>`;
     }).join("") : '<div class="admin-empty">Bạn chưa đăng tin nào.</div>'}</div>`;
     document.title = "Tin của tôi — Lostedu";
     window.scrollTo({ top: 0, behavior: "smooth" });
