@@ -1,0 +1,7 @@
+type,status,location
+lost,approved,Thu vien
+found,approved,San truong
+lost,pending,Can tin
+found,resolved,Nha xe
+lost,rejected,Phong hoc
+found,approved,Thu vien
