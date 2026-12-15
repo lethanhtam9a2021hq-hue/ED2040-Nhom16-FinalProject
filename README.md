@@ -29,7 +29,7 @@ Website Lost & Found tĩnh cho trường học. Giao diện được host trên 
 5. Trong **Authentication → URL Configuration**, đặt URL website GitHub Pages làm **Site URL** và thêm URL đó vào **Redirect URLs**. Nếu bật xác nhận email, người dùng cần xác nhận email trước khi đăng nhập.
 6. Mở `index.html` qua Live Server hoặc triển khai thư mục website lên GitHub Pages. Trang nạp `supabase-js` v2 từ CDN.
 
-## Tính năng
+## Tính năng của website
 
 - Đăng ký/đăng nhập bằng Supabase Auth; hồ sơ và quyền admin lưu trong `profiles`.
 - Đăng tin mất/nhặt được có tối đa 3 ảnh. Ảnh được nén trên trình duyệt rồi tải lên Supabase Storage.
@@ -38,6 +38,43 @@ Website Lost & Found tĩnh cho trường học. Giao diện được host trên 
 - Chủ tin có thể chuyển tin đã duyệt giữa `approved` và `resolved`; admin duyệt, từ chối, ẩn hoặc xóa tin.
 - Tin mới, trạng thái duyệt, thông báo và trạng thái đã đọc đồng bộ qua Supabase; Realtime cập nhật bảng tin giữa các phiên đang mở.
 - RLS chỉ cho chủ sở hữu sửa tin của mình; trigger chỉ cho phép chủ tin đổi trạng thái `approved` ↔ `resolved`, còn duyệt, từ chối, ẩn và xóa chỉ dành cho admin.
+
+## Công cụ phân tích dữ liệu bằng Python
+
+LostEdu có bổ sung một công cụ Python nhằm hỗ trợ thống kê dữ liệu tin đăng từ hệ thống. Công cụ sử dụng thư viện có sẵn của Python để đọc và phân tích file CSV.
+
+### Chức năng
+
+- Đọc dữ liệu tin đăng từ file CSV.
+- Thống kê tổng số tin đăng.
+- Phân loại số lượng tin báo mất và tin nhặt được.
+- Thống kê số lượng tin theo trạng thái.
+- Thống kê số lượng tin theo địa điểm.
+- Kiểm tra các cột dữ liệu bắt buộc và thông báo khi không tìm thấy file.
+
+### Cách sử dụng
+
+**Bước 1:** Cài đặt Python trên máy tính.
+
+**Bước 2:** Mở thư mục dự án bằng VS Code và mở Terminal.
+
+**Bước 3:** Chạy lệnh:
+
+```bash
+python js/python_tool/lostedu_analyzer.py
+```
+
+**Bước 4:** Khi chương trình yêu cầu nhập đường dẫn file CSV, nhập đường dẫn đến file dữ liệu. Ví dụ:
+
+```text
+js/python_tool/sample_listings.csv
+```
+
+**Bước 5:** Nhấn Enter để xem kết quả thống kê trên Terminal.
+
+### Lưu ý
+
+Công cụ Python hiện sử dụng file CSV làm đầu vào. Dữ liệu có thể được chuẩn bị từ hệ thống hoặc sử dụng file mẫu `sample_listings.csv` để kiểm thử. Công cụ chưa kết nối trực tiếp với cơ sở dữ liệu Supabase và không thực hiện chỉnh sửa dữ liệu trên website.
 
 ## Dữ liệu cũ
 
@@ -56,6 +93,8 @@ Trạng thái đã đọc chỉ đồng bộ giữa thiết bị với người 
 - `js/stories.js`: widget tin mới nhất và trạng thái đã đọc.
 - `js/admin.js`: duyệt hoặc từ chối tin.
 - `app.js`: khởi tạo và kết nối sự kiện giao diện.
+- `js/python_tool/lostedu_analyzer.py`: công cụ Python phân tích và thống kê dữ liệu tin đăng.
+- `js/python_tool/sample_listings.csv`: file CSV mẫu dùng để kiểm thử công cụ Python.
 
 ## Bảo mật và triển khai
 
