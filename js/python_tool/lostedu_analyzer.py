@@ -10,15 +10,21 @@ def analyze_listings(file_path):
 
             required_columns = ["type", "status", "location"]
 
+            # Kiem tra file co tieu de hay khong
+            if not reader.fieldnames:
+                print("File CSV khong co du lieu.")
+                return
+
+            # Kiem tra cac cot bat buoc
             for column in required_columns:
                 if column not in reader.fieldnames:
-                    print("File thiếu cột:", column)
+                    print("File thieu cot:", column)
                     return
 
             rows = list(reader)
 
         if not rows:
-            print("File CSV không có dữ liệu.")
+            print("File CSV khong co du lieu.")
             return
 
         total = len(rows)
@@ -26,31 +32,32 @@ def analyze_listings(file_path):
         types = Counter(row["type"].strip().lower() for row in rows)
         statuses = Counter(row["status"].strip().lower() for row in rows)
         locations = Counter(
-            row["location"].strip() or "Chưa xác định"
+            row["location"].strip() or "Chua xac dinh"
             for row in rows
         )
 
-        print("\n===== THỐNG KÊ DỮ LIỆU LOSTEDU =====")
-        print("Tổng số tin đăng:", total)
+        print("\n===== THONG KE DU LIEU LOSTEDU =====")
+        print("Tong so tin dang:", total)
 
-        print("\n1. Theo loại tin:")
-        print("Tin báo mất:", types["lost"])
-        print("Tin nhặt được:", types["found"])
+        print("\n1. Theo loai tin:")
+        print("Tin bao mat:", types["lost"])
+        print("Tin nhat duoc:", types["found"])
 
-        print("\n2. Theo trạng thái:")
+        print("\n2. Theo trang thai:")
         for status, count in statuses.items():
             print(status, ":", count)
 
-        print("\n3. Theo địa điểm:")
+        print("\n3. Theo dia diem:")
         for location, count in locations.items():
             print(location, ":", count)
 
     except FileNotFoundError:
-        print("Không tìm thấy file CSV.")
+        print("Khong tim thay file CSV.")
     except Exception as error:
-        print("Có lỗi xảy ra:", error)
+        print("Co loi xay ra:", error)
 
 
 if __name__ == "__main__":
-    file_path = input("Nhập đường dẫn file CSV: ")
+    file_path = input("Nhap duong dan file CSV: ")
     analyze_listings(file_path)
+
